@@ -9,6 +9,7 @@ use App\Models\HeroSpotlightPayment;
 use App\Models\User;
 use App\Services\PaystackService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
@@ -114,13 +115,15 @@ final class SpotlightPaymentService implements PaystackChargeHandler
     private function assertPaid(HeroSpotlightPayment $payment, array $transaction): void
     {
         $status = $transaction['status'] ?? null;
+        
+        $paidAmount = (int) ($transaction['requested_amount'] ?? $transaction['amount'] ?? 0);
 
         if ($status === 'failed') {
             $payment->update(['status' => SpotlightPaymentStatus::Failed]);
         }
 
         throw_unless(
-            $status === 'success' && (int) ($transaction['amount'] ?? 0) === $payment->amountInKobo(),
+            $status === 'success' && $paidAmount === $payment->amountInKobo(),
             RuntimeException::class,
             'Payment verification failed.'
         );

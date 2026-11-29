@@ -13,13 +13,11 @@ use Illuminate\Support\Facades\Auth;
 
 class VendorDashboardController extends Controller
 {
-    public function __construct(private readonly ProductBoostService $productBoostService)
-    {
-    }
+    public function __construct(private readonly ProductBoostService $productBoostService) {}
     public function index()
     {
         $vendor = Auth::user();
-        
+
         // Get vendor's products
         $products = Product::where('user_id', $vendor->id)->get();
 
@@ -135,7 +133,9 @@ class VendorDashboardController extends Controller
         // Get vendor's products
         $products = Product::where('user_id', $vendor->id)->paginate(20);
         $boostUsage = $this->productBoostService->boostUsage($vendor);
+        // Checked once here so the view does not query for every product card
+        $hasActiveBoost = $vendor->hasActiveBoostSubscription();
 
-        return view('dashboard.vendor_adverts', compact('products', 'boostUsage'));
+        return view('dashboard.vendor_adverts', compact('products', 'boostUsage', 'hasActiveBoost'));
     }
 }

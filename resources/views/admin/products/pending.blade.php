@@ -106,28 +106,19 @@
                                     </td>
                                     <td>
                                         <div class="d-flex align-items-center">
-                                            @if (!empty($product->images))
-                                                @php
-                                                    $images = is_string($product->images)
-                                                        ? json_decode($product->images, true)
-                                                        : $product->images;
-
-                                                    $firstImage =
-                                                        is_array($images) && count($images) > 0 ? $images[0] : null;
-                                                @endphp
-
-                                                @if ($firstImage)
-                                                    <img src="{{ $firstImage }}" alt="{{ $product->title }}"
-                                                        class="rounded me-3" width="60" height="60"
-                                                        style="object-fit: cover;">
-                                                @endif
+                                            {{-- image_urls turns the stored relative paths into full URLs --}}
+                                            @if ($cover = $product->image_urls[0] ?? null)
+                                                <img src="{{ $cover }}" alt="{{ $product->title }}"
+                                                    class="rounded me-3" width="60" height="60"
+                                                    style="object-fit: cover;">
                                             @endif
 
                                             <div>
                                                 <h6 class="mb-1">
                                                     {{ Str::limit($product->title, 50) }}
                                                     @if ($product->featured)
-                                                        <span class="badge bg-warning text-dark ms-1"><i class="fas fa-star"></i> Featured</span>
+                                                        <span class="badge bg-warning text-dark ms-1"><i
+                                                                class="fas fa-star"></i> Featured</span>
                                                     @endif
                                                 </h6>
                                                 <small
@@ -138,9 +129,10 @@
                                     <td>
                                         @if ($product->user)
                                             <div class="d-flex align-items-center">
-                                                <img src="{{ $product->user->profile_image ? asset('storage/' . $product->user->profile_image) : asset('images/default-avatar.png') }}"
+                                                <img src="{{ $product->user->profile_image ? asset($product->user->profile_image) : asset('images/default-avatar.png') }}"
+                                                    onerror="this.onerror=null;this.src='{{ asset('images/default-avatar.png') }}';"
                                                     alt="{{ $product->user->first_name }}" class="rounded-circle me-2"
-                                                    width="30" height="30">
+                                                    width="30" height="30" style="object-fit: cover;">
                                                 {{ $product->user->first_name }} {{ $product->user->last_name }}
                                             </div>
                                         @else

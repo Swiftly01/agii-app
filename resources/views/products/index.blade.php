@@ -3,6 +3,7 @@
 
 @section('content')
     <!-- Banner Section -->
+    <!-- Banner Section -->
     <section class="banner-section py-5" style="background: linear-gradient(135deg, #90c74b 0%, #74a534 100%);">
         <div class="container-fluid">
             <div class="row align-items-center">
@@ -15,9 +16,8 @@
                     </div>
                 </div>
                 <div class="col-lg-6">
-                    <div class="banner-content text-center">
-                        <img src="https://agii.ng/frontend/assets/images/demos/demo-14/slider/slide-1.png" alt="Banner"
-                            class="img-fluid rounded-4">
+                    <div class="hero-spotlight-wrapper">
+                        @include('home.hero-spotlight', ['houseBanners' => false])
                     </div>
                 </div>
             </div>
@@ -169,7 +169,18 @@
             --shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
             --transition: all 0.3s ease;
         }
+                /* Spotlight carousel card look inside the green banner */
+        .hero-spotlight-wrapper > .hero-banner {
+            border-radius: .75rem;
+            overflow: hidden;
+            box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .15);
+        }
 
+        @media (max-width: 768px) {
+            .hero-spotlight-wrapper .carousel-item img {
+                height: 200px !important;
+            }
+        }
         .section-title {
             position: relative;
             padding-bottom: 10px;

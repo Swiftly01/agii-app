@@ -76,6 +76,7 @@ class PaystackService
 
             return $result;
         } catch (\Exception $e) {
+            
             Log::error('Paystack verification error: ' . $e->getMessage());
             return [
                 'status' => false,
