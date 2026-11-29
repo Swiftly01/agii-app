@@ -6,11 +6,17 @@
 @section('content')
     @include('staff.partials.flash')
 
+    @php
+        $user = $marketer->user;
+        $location = collect([$user?->address, $user?->local_government, $user?->state])->filter()->implode(', ');
+    @endphp
+
+    {{-- Header: who this is, their status and the admin actions --}}
     <div class="card mb-4">
         <div class="card-body d-flex flex-wrap justify-content-between align-items-center">
             <div>
-                <h5 class="mb-1">{{ $marketer->user?->first_name }} {{ $marketer->user?->last_name }}</h5>
-                <div class="text-muted">{{ $marketer->user?->email }} · {{ $marketer->user?->phone }}</div>
+                <h5 class="mb-1">{{ $user?->first_name }} {{ $user?->last_name }}</h5>
+                <div class="text-muted">{{ $user?->email }} · {{ $user?->phone }}</div>
                 <div class="mt-2">
                     Referral code: <code class="fs-6">{{ $marketer->referral_code }}</code>
                     <span class="badge bg-{{ $marketer->is_active ? 'success' : 'secondary' }} ms-2">
@@ -18,16 +24,6 @@
                     </span>
                     <span class="badge {{ $marketer->status->badgeClass() }} ms-1">{{ $marketer->status->label() }}</span>
                 </div>
-                <div class="mt-2">
-                    <strong>Experience:</strong> {{ $marketer->years_of_experience ?? 'N/A' }} {{ Str::plural('year', (int) $marketer->years_of_experience) }}
-                    · <strong>Education:</strong> {{ $marketer->education_level?->label() ?? 'N/A' }}
-                    @if ($marketer->hasCertificate())
-                        · <a href="{{ route('admin.marketers.certificate', $marketer) }}">Download certificate</a>
-                    @endif
-                </div>
-                @if ($marketer->application_note)
-                    <p class="mt-2 mb-0"><strong>Application note:</strong> {{ $marketer->application_note }}</p>
-                @endif
                 @if ($marketer->isRejected() && $marketer->rejection_reason)
                     <p class="mt-2 mb-0 text-danger"><strong>Rejected:</strong> {{ $marketer->rejection_reason }}</p>
                 @endif
@@ -40,6 +36,149 @@
                 <a href="{{ route('admin.marketers.index') }}" class="btn btn-secondary">
                     <i class="fas fa-arrow-left me-2"></i>Back to Marketers
                 </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        {{-- Personal and contact details --}}
+        <div class="col-lg-4 mb-3">
+            <div class="card h-100">
+                <div class="card-header"><h6 class="card-title mb-0">Personal &amp; Contact</h6></div>
+                <div class="card-body">
+                    <dl class="row mb-0 small">
+                        <dt class="col-5">Full name</dt>
+                        <dd class="col-7">{{ $user?->full_name ?? 'N/A' }}</dd>
+
+                        <dt class="col-5">Email</dt>
+                        <dd class="col-7 text-break">
+                            {{ $user?->email ?? 'N/A' }}
+                            @if ($user?->email_verified_at)
+                                <span class="badge bg-success">Verified</span>
+                            @else
+                                <span class="badge bg-warning text-dark">Not verified</span>
+                            @endif
+                        </dd>
+
+                        <dt class="col-5">Phone</dt>
+                        <dd class="col-7">
+                            {{ $user?->phone ?? 'N/A' }}
+                            @if ($user?->phone_verified_at)
+                                <span class="badge bg-success">Verified</span>
+                            @else
+                                <span class="badge bg-secondary">Not verified</span>
+                            @endif
+                        </dd>
+
+                        <dt class="col-5">State</dt>
+                        <dd class="col-7">{{ $user?->state ?: 'N/A' }}</dd>
+
+                        <dt class="col-5">Local government</dt>
+                        <dd class="col-7">{{ $user?->local_government ?: 'N/A' }}</dd>
+
+                        <dt class="col-5">Address</dt>
+                        <dd class="col-7 mb-0">{{ $user?->address ?: 'N/A' }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        {{-- Qualifications and the application itself --}}
+        <div class="col-lg-4 mb-3">
+            <div class="card h-100">
+                <div class="card-header"><h6 class="card-title mb-0">Application &amp; Qualifications</h6></div>
+                <div class="card-body">
+                    <dl class="row mb-0 small">
+                        <dt class="col-5">Experience</dt>
+                        <dd class="col-7">
+                            @if ($marketer->years_of_experience !== null)
+                                {{ $marketer->years_of_experience }} {{ Str::plural('year', (int) $marketer->years_of_experience) }}
+                            @else
+                                N/A
+                            @endif
+                        </dd>
+
+                        <dt class="col-5">Education</dt>
+                        <dd class="col-7">{{ $marketer->education_level?->label() ?? 'N/A' }}</dd>
+
+                        <dt class="col-5">Applied on</dt>
+                        <dd class="col-7">{{ $marketer->created_at?->format('M d, Y · h:i A') ?? 'N/A' }}</dd>
+
+                        <dt class="col-5">Reviewed</dt>
+                        <dd class="col-7">
+                            @if ($marketer->approved_at)
+                                {{ $marketer->approved_at->format('M d, Y') }}
+                                @if ($marketer->reviewer)
+                                    <br><span class="text-muted">by {{ $marketer->reviewer->full_name }}</span>
+                                @else
+                                    <br><span class="text-muted">automatically at sign up</span>
+                                @endif
+                            @else
+                                <span class="text-muted">Not reviewed yet</span>
+                            @endif
+                        </dd>
+
+                        <dt class="col-5">Commission rate</dt>
+                        <dd class="col-7">{{ rtrim(rtrim(number_format((float) $marketer->commission_rate, 2), '0'), '.') }}%</dd>
+
+                        <dt class="col-5">Application note</dt>
+                        <dd class="col-7 mb-0">{{ $marketer->application_note ?: 'None provided' }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        {{-- Uploaded CV / certificate / record, with a clear state when there is none --}}
+        <div class="col-lg-4 mb-3">
+            <div class="card h-100">
+                <div class="card-header"><h6 class="card-title mb-0">CV / Certificate / Record</h6></div>
+                <div class="card-body">
+                    @if ($document)
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas {{ $document['is_pdf'] ? 'fa-file-pdf text-danger' : 'fa-file-image text-primary' }} fa-2x me-3"></i>
+                            <div class="small">
+                                <div class="fw-semibold">Document uploaded</div>
+                                <div class="text-muted">
+                                    {{ strtoupper($document['extension']) }} ·
+                                    {{ $document['size'] >= 1048576 ? number_format($document['size'] / 1048576, 1) . ' MB' : number_format(max($document['size'], 1) / 1024) . ' KB' }}
+                                    · {{ $document['uploaded_at']->format('M d, Y') }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mb-3">
+                            <a href="{{ route('admin.marketers.certificate.view', $marketer) }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">
+                                <i class="fas fa-eye me-1"></i>View
+                            </a>
+                            <a href="{{ route('admin.marketers.certificate', $marketer) }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-download me-1"></i>Download
+                            </a>
+                        </div>
+
+                        @if ($document['is_image'])
+                            <a href="{{ route('admin.marketers.certificate.view', $marketer) }}" target="_blank" rel="noopener">
+                                <img src="{{ route('admin.marketers.certificate.view', $marketer) }}" alt="Uploaded document preview"
+                                    class="img-fluid rounded border" style="max-height: 220px; object-fit: contain; width: 100%;">
+                            </a>
+                        @elseif ($document['is_pdf'])
+                            <iframe src="{{ route('admin.marketers.certificate.view', $marketer) }}#toolbar=0" title="Uploaded document preview"
+                                class="w-100 rounded border" style="height: 220px;"></iframe>
+                        @endif
+                    @elseif ($marketer->hasCertificate())
+                        {{-- A path is saved but the file is gone from storage --}}
+                        <div class="text-center text-muted py-4 border rounded" style="border-style: dashed !important;">
+                            <i class="fas fa-triangle-exclamation fa-2x mb-2 text-warning"></i>
+                            <div class="fw-semibold">File missing</div>
+                            <div class="small px-3">A document was uploaded at sign up, but it can no longer be found on the server. Ask the marketer to send it again.</div>
+                        </div>
+                    @else
+                        <div class="text-center text-muted py-4 border rounded" style="border-style: dashed !important;">
+                            <i class="fas fa-folder-open fa-2x mb-2"></i>
+                            <div class="fw-semibold">No CV or record uploaded</div>
+                            <div class="small px-3">This marketer did not attach a document when they signed up. It is optional, so you can ask them to send one if you need it.</div>
+                        </div>
+                    @endif
+                </div>
             </div>
         </div>
     </div>

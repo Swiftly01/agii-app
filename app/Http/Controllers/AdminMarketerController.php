@@ -80,7 +80,7 @@ class AdminMarketerController extends Controller
     // One marketer's referral code and every vendor they referred, with dates and commission
     public function show(Marketer $marketer)
     {
-        $marketer->load('user')->loadCount([
+        $marketer->load(['user', 'reviewer'])->loadCount([
             'referredVendors',
             'referredVendors as vendors_with_products_count' => fn ($query) => $query->whereHas('products'),
         ]);
@@ -88,17 +88,29 @@ class AdminMarketerController extends Controller
         return view('admin.marketers.show', [
             'marketer' => $marketer,
             'referrals' => $this->directory->referrals($marketer),
+            // null when no document was uploaded, or when the stored file has gone missing
+            'document' => $this->certificates->details($marketer->certificate_path),
         ]);
     }
 
-    // Admin-only download of the certificate a marketer attached at sign up
+    // Admin-only download of the CV / certificate a marketer attached at sign up
     public function certificate(Marketer $marketer)
     {
         abort_unless($this->certificates->exists($marketer->certificate_path), 404);
 
-        return $this->certificates->download(
-            $marketer->certificate_path,
-            'certificate-' . Str::slug($marketer->user?->full_name ?: 'marketer'),
-        );
+        return $this->certificates->download($marketer->certificate_path, $this->documentName($marketer));
+    }
+
+    // Admin-only preview of the same file in the browser, so a PDF or photo can be read without saving it
+    public function viewCertificate(Marketer $marketer)
+    {
+        abort_unless($this->certificates->exists($marketer->certificate_path), 404);
+
+        return $this->certificates->inline($marketer->certificate_path, $this->documentName($marketer));
+    }
+
+    private function documentName(Marketer $marketer): string
+    {
+        return 'certificate-' . Str::slug($marketer->user?->full_name ?: 'marketer');
     }
 }
