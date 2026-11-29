@@ -126,7 +126,13 @@
                                                 </span>
                                             @endif
                                         @else
-                                            @if ($boostUsage['used'] >= $boostUsage['limit'])
+                                            @if (! $hasActiveBoost)
+                                                {{-- No active boost subscription, so the button opens the info modal instead of posting --}}
+                                                <button type="button" class="btn btn-outline-success btn-sm flex-fill"
+                                                    data-bs-toggle="modal" data-bs-target="#noActiveBoostModal">
+                                                    <i class="bi bi-rocket-takeoff me-1"></i>Boost this product
+                                                </button>
+                                            @elseif ($boostUsage['used'] >= $boostUsage['limit'])
                                                 <span class="btn btn-outline-secondary btn-sm w-100 disabled"
                                                     title="You've reached your boost limit ({{ $boostUsage['limit'] }})">
                                                     <i class="bi bi-rocket-takeoff me-1"></i>Boost limit reached
@@ -166,6 +172,31 @@
             </div>
         </div>
     </div>
+
+    @unless ($hasActiveBoost)
+        <!-- Shown when a vendor tries to boost a product without an active boost subscription -->
+        <div class="modal fade" id="noActiveBoostModal" tabindex="-1" aria-labelledby="noActiveBoostModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title fw-bold" id="noActiveBoostModalLabel">
+                            <i class="bi bi-rocket-takeoff text-success me-2"></i>No active boost
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body pt-0">
+                        You don't have an active boost subscription, so you can't boost a product yet.
+                        Subscribe to a boost plan to push your listings to the top.
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Not now</button>
+                        <a href="{{ route('boost.plans') }}" class="btn btn-success">View boost plans</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endunless
 
 @endsection
 
