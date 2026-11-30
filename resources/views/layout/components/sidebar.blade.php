@@ -57,6 +57,9 @@
             <span class="menu-text">Marketers</span>
         </a>
 
+        {{-- Spotlight, boost and payment records --}}
+        @include('layout.components.admin-revenue-menu')
+
         <a href="{{ route('admin.employment.index') }}" class="menu-item">
             <i class="fas fa-user menu-icon"></i>
             <span class="menu-text">HR</span>
