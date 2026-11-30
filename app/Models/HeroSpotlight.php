@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use App\Enums\ProductStatus;
+use App\Enums\SpotlightStatus;
+use App\Support\ExpiryWindow;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // A vendor's single paid slot in the homepage hero carousel
 class HeroSpotlight extends Model
@@ -18,6 +21,8 @@ class HeroSpotlight extends Model
 
     protected $casts = [
         'expires_at' => 'datetime',
+        // Filled by the admin list's withMax aggregate
+        'last_paid_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
@@ -41,5 +46,34 @@ class HeroSpotlight extends Model
     public function isActive(): bool
     {
         return $this->expires_at->isFuture();
+    }
+
+    // Every charge this vendor made for the slot, payments belong to the vendor not to the slot
+    public function payments(): HasMany
+    {
+        return $this->hasMany(HeroSpotlightPayment::class, 'user_id', 'user_id');
+    }
+
+    public function status(): SpotlightStatus
+    {
+        return SpotlightStatus::forExpiry($this->expires_at);
+    }
+
+    // Paid up and the chosen listing is open to buyers, otherwise the slot is paid for but invisible
+    public function isShowing(): bool
+    {
+        return $this->isActive() && $this->product?->status === ProductStatus::Active->value;
+    }
+
+    // Narrows slots to one status, the same rules SpotlightStatus uses on a single row
+    public function scopeWithStatus(Builder $query, SpotlightStatus $status): Builder
+    {
+        return match ($status) {
+            SpotlightStatus::Expired => $query->where('expires_at', '<=', now()),
+            SpotlightStatus::ExpiringSoon => $query
+                ->where('expires_at', '>', now())
+                ->where('expires_at', '<=', ExpiryWindow::soonCutoff()),
+            SpotlightStatus::Active => $query->where('expires_at', '>', ExpiryWindow::soonCutoff()),
+        };
     }
 }

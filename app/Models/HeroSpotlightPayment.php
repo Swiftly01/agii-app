@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SpotlightPaymentStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -40,5 +41,11 @@ class HeroSpotlightPayment extends Model
     public function amountInKobo(): int
     {
         return (int) round($this->amount * 100);
+    }
+
+    // Charges Paystack confirmed
+    public function scopePaid(Builder $query): Builder
+    {
+        return $query->where('status', SpotlightPaymentStatus::Paid->value);
     }
 }
