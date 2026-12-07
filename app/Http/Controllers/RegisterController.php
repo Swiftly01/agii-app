@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\DashboardRedirector;
+use App\Services\Marketer\ReferrerResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -14,7 +15,10 @@ use Illuminate\Support\Facades\Log;
 
 class RegisterController extends Controller
 {
-    public function __construct(private readonly DashboardRedirector $dashboardRedirector) {}
+    public function __construct(
+        private readonly DashboardRedirector $dashboardRedirector,
+        private readonly ReferrerResolver $referrers,
+    ) {}
     public function showRegistrationForm()
     {
         return view('auth.register');
@@ -72,8 +76,12 @@ class RegisterController extends Controller
 
     protected function create(array $data)
     {
-        $code = $data['referral_code'] ?? null;
-        $referredBy = $this->getReferredBy($data['referral_code'] ?? $code);
+        $referredBy = $this->referrers->resolve($data['referral_code'] ?? null);
+
+        Log::info('register payload', [
+            'ref'  => $data['referral_code'] ?? 'MISSING',
+            'type' => $data['user_type'] ?? null,
+        ]);
 
         $userData = [
             'first_name' => $data['first_name'],
@@ -117,16 +125,6 @@ class RegisterController extends Controller
 
 
         return User::create($userData);
-    }
-
-    protected function getReferredBy($referralCode)
-    {
-        if (!$referralCode) {
-            return null;
-        }
-
-        $referrer = User::where('referral_code', $referralCode)->first();
-        return $referrer ? $referrer->id : null;
     }
 
     /**

@@ -24,7 +24,8 @@ class EnsureVendorIsApproved
             return $next($request);
         }
 
-        if ($user->isVendorApproved()) {
+        // Approval only blocks posting when VENDOR_APPROVAL_REQUIRED is switched on
+        if ($user->clearedByApproval()) {
             return $next($request);
         }
 

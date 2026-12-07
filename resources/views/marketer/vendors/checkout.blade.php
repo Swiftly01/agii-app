@@ -25,48 +25,26 @@
                     <div class="card-body">
                         <!-- Order Summary -->
                         <div class="row mb-4">
-                            <div class="col-md-8">
+                            <div class="col-md-6">
                                 <h5>Order Summary</h5>
-                                <div class="table-responsive">
-                                    <table class="table table-bordered">
-                                        <tr>
-                                            <td><strong>Plan:</strong></td>
-                                            <td>{{ $plan->name }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td><strong>Billing Cycle:</strong></td>
-                                            <td>{{ ucfirst($billingCycle) }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td><strong>Duration:</strong></td>
-                                            <td>{{ $months }} month(s)</td>
-                                        </tr>
-                                        <tr>
-                                            <td><strong>Vendor:</strong></td>
-                                            <td>{{ $vendor->first_name }} {{ $vendor->last_name }}</td>
-                                        </tr>
-                                    </table>
-                                </div>
+                                <table class="table table-bordered">
+                                    <tr>
+                                        <td><strong>Plan:</strong></td>
+                                        <td>{{ $plan->name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Length:</strong></td>
+                                        <td>{{ $quote->label }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Vendor:</strong></td>
+                                        <td>{{ $vendor->first_name }} {{ $vendor->last_name }}</td>
+                                    </tr>
+                                </table>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-6">
                                 <h5>Pricing</h5>
-                                <div class="table-responsive">
-                                    <table class="table table-bordered">
-                                        <tr>
-                                            <td>Subtotal:</td>
-                                            <td class="text-end">₦{{ number_format($pricing['subtotal'], 2) }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td>VAT ({{ $pricing['vat_rate'] }}%):</td>
-                                            <td class="text-end">₦{{ number_format($pricing['vat_amount'], 2) }}</td>
-                                        </tr>
-                                        <tr class="table-primary">
-                                            <td><strong>Total:</strong></td>
-                                            <td class="text-end"><strong>₦{{ number_format($pricing['total'], 2) }}</strong>
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </div>
+                                @include('subscription.partials.price-breakdown')
                             </div>
                         </div>
 
@@ -74,8 +52,8 @@
                         <div class="alert alert-info mb-4">
                             <h6 class="alert-heading"><i class="bi bi-graph-up"></i> Commission Earnings</h6>
                             <p class="mb-0">
-                                You will earn <strong>₦{{ number_format($pricing['total'] * 0.1, 2) }}</strong>
-                                (10% of ₦{{ number_format($pricing['total'], 2) }}) as commission from this payment.
+                                You will earn <strong>₦{{ number_format($commission, 2) }}</strong>
+                                ({{ rtrim(rtrim(number_format($commissionRate, 2), '0'), '.') }}% of ₦{{ number_format($quote->subtotal, 2) }}, the amount after VAT) once this payment succeeds.
                             </p>
                         </div>
 
@@ -83,11 +61,7 @@
                         <form action="{{ route('marketer.vendors.process-payment', $vendor->id) }}" method="POST">
                             @csrf
                             <input type="hidden" name="plan_id" value="{{ $plan->id }}">
-                            <input type="hidden" name="billing_cycle" value="{{ $billingCycle }}">
-                            <input type="hidden" name="months" value="{{ $months }}">
-                            
-                            <!-- Add hidden field for the total amount for validation -->
-                            <input type="hidden" name="amount" value="{{ $pricing['total'] }}">
+                            <input type="hidden" name="months" value="{{ $quote->months }}">
 
                             <div class="row mb-4">
                                 <div class="col-12">
@@ -107,10 +81,10 @@
                             <div class="d-flex justify-content-between">
                                 <a href="{{ route('marketer.vendors.payment', $vendor->id) }}"
                                     class="btn btn-outline-secondary">
-                                    <i class="bi bi-arrow-left"></i> Change Plan
+                                    <i class="bi bi-arrow-left"></i> Change Length
                                 </a>
                                 <button type="submit" class="btn btn-primary btn-lg">
-                                    <i class="bi bi-lock"></i> Pay ₦{{ number_format($pricing['total'], 2) }}
+                                    <i class="bi bi-lock"></i> Pay ₦{{ number_format($quote->total, 2) }}
                                 </button>
                             </div>
                         </form>

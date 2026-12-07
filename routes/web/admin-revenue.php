@@ -20,4 +20,5 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
 
     // Declared after the exports so "export" is never read as a payment type
     Route::get('/payments/{type}/{id}', [AdminPaymentController::class, 'show'])->whereNumber('id')->name('payments.show');
+    Route::post('/payments/{type}/{id}/reverify', [AdminPaymentController::class, 'reverify'])->whereNumber('id')->name('payments.reverify');
 });

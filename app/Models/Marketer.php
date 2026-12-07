@@ -208,7 +208,7 @@ class Marketer extends Model
      */
     public function canWithdraw(): bool
     {
-        return $this->is_active && $this->pending_earnings > 0;
+        return config('marketer.withdrawals_enabled') && $this->is_active && $this->pending_earnings > 0;
     }
 
     // Adds a commission to both the withdrawable balance and the lifetime total in one atomic query

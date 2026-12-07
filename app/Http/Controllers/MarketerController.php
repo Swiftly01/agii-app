@@ -21,6 +21,12 @@ use Illuminate\Support\Facades\Storage;
 use App\Services\PaystackService;
 use App\Services\Marketer\ProductPostingPolicy;
 use App\Services\Marketer\ReferralCommissionService;
+use App\Exceptions\SubscriptionCheckoutFailed;
+use App\Services\Subscription\SettlementOutcome;
+use App\Services\Subscription\SubscriptionActivator;
+use App\Services\Subscription\SubscriptionCheckout;
+use App\Services\Subscription\SubscriptionPricing;
+use Illuminate\Validation\Rule;
 
 class MarketerController extends Controller
 {
@@ -30,6 +36,9 @@ class MarketerController extends Controller
         PaystackService $paystackService,
         private readonly ReferralCommissionService $commissions,
         private readonly ProductPostingPolicy $postingPolicy,
+        private readonly SubscriptionPricing $subscriptionPricing,
+        private readonly SubscriptionCheckout $subscriptionCheckout,
+        private readonly SubscriptionActivator $subscriptionActivator,
     ) {
         $this->paystackService = $paystackService;
     }
@@ -64,30 +73,24 @@ class MarketerController extends Controller
             ->where('id', $vendorId)
             ->firstOrFail();
 
-        $marketer = Auth::user()->marketer;
         if ($vendor->referred_by !== Auth::id()) {
             abort(403);
         }
 
-        $plan = PaymentPlan::findOrFail($planId);
-        
-        $billingCycle = $request->get('billing_cycle', 'monthly');
-        $months = $request->get('months', 1);
+        if ($reason = $this->subscriptionCheckout->blockedReason($vendor)) {
+            return redirect()->route('marketer.vendors.show', $vendor->id)->with('error', $reason);
+        }
 
-        // Calculate pricing
-        $pricing = $plan->getPriceWithVat($billingCycle, $months);
-        
-        // Commission is shown on the amount before VAT, matching what is credited on activation
-        $commission = $this->commissions->previewFor($pricing['subtotal']);
+        $request->validate(['months' => ['required', 'integer', Rule::in($this->subscriptionPricing->durations())]]);
 
-        return view('marketer.vendors.checkout', compact(
-            'vendor', 
-            'plan', 
-            'billingCycle', 
-            'months', 
-            'pricing',
-            'commission'
-        ));
+        $plan = $this->subscriptionPricing->plan((int) $planId);
+        $quote = $this->subscriptionPricing->quote($plan, (int) $request->months);
+
+        // Commission is shown on the amount after VAT is taken out, matching what is credited on activation
+        $commission = $this->commissions->previewFor($quote->subtotal);
+        $commissionRate = $this->commissions->rate();
+
+        return view('marketer.vendors.checkout', compact('vendor', 'plan', 'quote', 'commission', 'commissionRate'));
     }
 
     /**
@@ -97,123 +100,43 @@ class MarketerController extends Controller
     {
         $request->validate([
             'plan_id' => 'required|exists:payment_plans,id',
-            'billing_cycle' => 'required|in:monthly,yearly',
-            'months' => 'required|integer|min:1|max:60',
+            'months' => ['required', 'integer', Rule::in($this->subscriptionPricing->durations())],
         ]);
 
+        $vendor = User::where('user_type', 'vendor')
+            ->where('id', $vendorId)
+            ->firstOrFail();
+
+        // Verify marketer owns this vendor
+        if ($vendor->referred_by !== Auth::id()) {
+            return redirect()->back()
+                ->with('error', 'Unauthorized action. This vendor is not associated with your account.');
+        }
+
+        $marketer = Auth::user()->marketer;
+
         try {
-            DB::beginTransaction();
-
-            $vendor = User::where('user_type', 'vendor')
-                ->where('id', $vendorId)
-                ->firstOrFail();
-
-            $marketer = Auth::user()->marketer;
-
-            // Verify marketer owns this vendor
-            if ($vendor->referred_by !== Auth::id()) {
-                return redirect()->back()
-                    ->with('error', 'Unauthorized action. This vendor is not associated with your account.');
-            }
-
-            $plan = PaymentPlan::findOrFail($request->plan_id);
-
-            // Calculate amount with VAT
-            $pricing = $plan->getPriceWithVat($request->billing_cycle, $request->months);
-            
-            if (!isset($pricing['total_kobo'])) {
-                // Convert to kobo if not already set
-                $pricing['total_kobo'] = round($pricing['total'] * 100);
-            }
-            
-            $amountInKobo = $pricing['total_kobo'];
-
-            // Create pending subscription
-            $subscription = VendorSubscription::create([
-                'user_id' => $vendor->id,
-                'payment_plan_id' => $plan->id,
-                'billing_cycle' => $request->billing_cycle,
-                'months' => $request->months,
-                'amount' => $pricing['total'],
-                'subtotal' => $pricing['subtotal'],
-                'vat_amount' => $pricing['vat_amount'],
-                'vat_rate' => $pricing['vat_rate'],
-                'status' => 'pending',
-                'payment_method' => 'paystack',
-                'referred_by' => Auth::id(),
-            ]);
-
-            // Generate reference for Paystack
-            $reference = $this->paystackService->generateReference();
-            
-            // Prepare Paystack payment data
-            $paymentData = [
-                'amount' => $amountInKobo,
-                'email' => $marketer->user->email ?? Auth::user()->email, // Use marketer's email for payment
-                'reference' => $reference,
-                'currency' => 'NGN',
-                'callback_url' => route('marketer.payment.callback') . '?reference=' . $reference,
-                'metadata' => json_encode([
-                    'subscription_id' => $subscription->id,
-                    'plan_name' => $plan->name,
-                    'vendor_id' => $vendor->id,
-                    'vendor_name' => $vendor->first_name . ' ' . $vendor->last_name,
+            $paymentUrl = $this->subscriptionCheckout->start(
+                vendor: $vendor,
+                plan: $this->subscriptionPricing->plan((int) $request->plan_id),
+                months: (int) $request->months,
+                // The marketer pays, so Paystack receipts go to them
+                payerEmail: $marketer->user->email ?? Auth::user()->email,
+                callbackUrl: route('marketer.payment.callback'),
+                metadata: [
                     'vendor_email' => $vendor->email,
                     'marketer_id' => $marketer->id,
                     'marketer_name' => Auth::user()->first_name . ' ' . Auth::user()->last_name,
-                    'billing_cycle' => $request->billing_cycle,
-                    'months' => $request->months,
-                    'subtotal' => $pricing['subtotal'],
-                    'vat_amount' => $pricing['vat_amount'],
-                    'vat_rate' => $pricing['vat_rate'],
-                    'total_amount' => $pricing['total'],
-                    'type' => 'marketer_payment'
-                ])
-            ];
-
-            // Initialize payment with Paystack
-            $paymentResult = $this->paystackService->initializeTransaction($paymentData);
-            
-            if (!$paymentResult['success']) {
-                DB::rollBack();
-                
-                Log::error('Paystack Initialization Failed', [
-                    'error' => $paymentResult['message'] ?? 'Unknown error',
-                    'data' => $paymentData
-                ]);
-                
-                return redirect()->back()
-                    ->with('error', 'Payment initialization failed: ' . ($paymentResult['message'] ?? 'Please try again.'));
-            }
-
-            // Update subscription with payment reference
-            $subscription->update([
-                'payment_reference' => $reference
-            ]);
-
-            DB::commit();
-
-            // Redirect to Paystack payment page
-            return redirect($paymentResult['authorization_url']);
-
-        } catch (\Illuminate\Validation\ValidationException $e) {
+                    'type' => 'marketer_payment',
+                ],
+            );
+        } catch (SubscriptionCheckoutFailed $e) {
             return redirect()->back()
-                ->withErrors($e->errors())
-                ->withInput();
-                
-        } catch (\Exception $e) {
-            DB::rollBack();
-            
-            Log::error('Marketer Payment Processing Error: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString(),
-                'vendor_id' => $vendorId,
-                'marketer_id' => Auth::id()
-            ]);
-            
-            return redirect()->back()
-                ->with('error', 'Payment processing failed: ' . $e->getMessage())
+                ->with('error', 'Payment initialization failed: ' . $e->getMessage())
                 ->withInput();
         }
+
+        return redirect()->away($paymentUrl);
     }
 
     /**
@@ -221,122 +144,42 @@ class MarketerController extends Controller
      */
     public function handlePaymentCallback(Request $request)
     {
-        $reference = $request->query('reference');
+        $reference = $request->query('reference') ?? $request->query('trxref');
 
-        if (!$reference) {
+        if (! $reference) {
             Log::warning('Payment callback called without reference');
-            return redirect()->route('marketer.dashboard')
-                ->with('error', 'Invalid payment reference.');
+
+            return redirect()->route('marketer.dashboard')->with('error', 'Invalid payment reference.');
         }
 
-        try {
-            // Verify transaction with Paystack
-            $verification = $this->paystackService->verifyTransaction($reference);
+        $outcome = $this->subscriptionActivator->settle($reference);
+        $subscription = VendorSubscription::where('payment_reference', $reference)->first();
 
-            if (!$verification['status']) {
-                Log::error('Paystack verification failed', ['reference' => $reference]);
-                return redirect()->route('marketer.dashboard')
-                    ->with('error', 'Payment verification failed. Please contact support.');
-            }
-
-            $transaction = $verification['data'];
-
-            // Find subscription by payment reference
-            $subscription = VendorSubscription::where('payment_reference', $reference)->first();
-
-            if (!$subscription) {
-                Log::error('Subscription not found for reference: ' . $reference);
-                return redirect()->route('marketer.dashboard')
-                    ->with('error', 'Subscription not found. Please contact support.');
-            }
-
-            $vendor = $subscription->user;
-
-            // Verify transaction amount matches subscription amount
-            $expectedAmount = round($subscription->amount * 100); // Convert to kobo
-            $actualAmount = $transaction['amount'];
-
-            if ($expectedAmount != $actualAmount) {
-                Log::error('Amount mismatch', [
-                    'expected' => $expectedAmount,
-                    'actual' => $actualAmount,
-                    'reference' => $reference
-                ]);
-                
-                return redirect()->route('marketer.vendors.show', $vendor->id)
-                    ->with('error', 'Payment amount mismatch. Please contact support.');
-            }
-
-            if ($transaction['status'] === 'success') {
-                DB::beginTransaction();
-
-                // Update subscription details
-                $subscription->update([
-                    'status' => 'active',
-                    'payment_method' => $transaction['channel'] ?? 'paystack',
-                    'payment_details' => [
-                        'gateway_response' => $transaction['gateway_response'],
-                        'channel' => $transaction['channel'],
-                        'ip_address' => $transaction['ip_address'],
-                        'paid_at' => $transaction['paid_at'],
-                        'transaction_date' => $transaction['transaction_date'],
-                        'currency' => $transaction['currency'],
-                        'fees' => $transaction['fees'] / 100,
-                        'reference' => $transaction['reference'],
-                    ],
-                    'starts_at' => now(),
-                    'expires_at' => $this->calculateExpiryDate($subscription->billing_cycle, $subscription->months),
-                ]);
-
-                // Commission is credited by the VendorSubscriptionActivated listener once this commits
-
-                DB::commit();
-
-                // Send notification or email
-                // $this->sendPaymentSuccessNotification($vendor, $subscription, $marketer);
-
-                return redirect()->route('marketer.vendors.show', $vendor->id)
-                    ->with('success', 'Payment successful! Vendor account is now active. You earned ₦' . number_format($this->commissions->previewFor((float) ($subscription->subtotal ?? $subscription->amount)), 2) . ' commission.');
-                    
-            } else {
-                // Payment failed
-                $subscription->update([
-                    'status' => 'failed',
-                    'payment_details' => [
-                        'gateway_response' => $transaction['gateway_response'],
-                        'message' => $transaction['message'],
-                        'reference' => $reference,
-                    ]
-                ]);
-
-                $errorMessage = $transaction['gateway_response'] ?? ($transaction['message'] ?? 'Payment failed');
-
-                return redirect()->route('marketer.vendors.payment', $vendor->id)
-                    ->with('error', 'Payment failed: ' . $errorMessage);
-            }
-        } catch (\Exception $e) {
-            DB::rollBack();
-            
-            Log::error('Payment Callback Error: ' . $e->getMessage(), [
-                'reference' => $reference,
-                'trace' => $e->getTraceAsString()
-            ]);
-            
-            return redirect()->route('marketer.dashboard')
-                ->with('error', 'Payment processing error. Please contact support with reference: ' . $reference);
-        }
-    }
-
-    /**
-     * Calculate subscription expiry date
-     */
-    private function calculateExpiryDate($billingCycle, $months)
-    {
-        if ($billingCycle === 'yearly') {
-            return now()->addYears(ceil($months / 12));
+        if (! $subscription) {
+            return redirect()->route('marketer.dashboard')->with('error', $outcome->message());
         }
 
-        return now()->addMonths($months);
+        $vendorId = $subscription->user_id;
+
+        if ($outcome === SettlementOutcome::Activated) {
+            $commission = $this->commissions->previewFor((float) ($subscription->subtotal ?? $subscription->amount));
+
+            return redirect()->route('marketer.vendors.show', $vendorId)
+                ->with('success', 'Payment successful! Vendor account is now active. You earned ₦' . number_format($commission, 2) . ' commission.');
+        }
+
+        if ($outcome->isPaid()) {
+            return redirect()->route('marketer.vendors.show', $vendorId)->with('success', $outcome->message());
+        }
+
+        // A failed payment goes back to the length picker, anything else waits on the vendor page
+        if ($outcome === SettlementOutcome::Failed) {
+            return redirect()->route('marketer.vendors.payment', $vendorId)->with('error', $outcome->message());
+        }
+
+        $flash = in_array($outcome, [SettlementOutcome::StillPending, SettlementOutcome::VerificationUnavailable], true) ? 'warning' : 'error';
+
+        return redirect()->route('marketer.vendors.show', $vendorId)->with($flash, $outcome->message());
     }
 
     
@@ -393,6 +236,14 @@ class MarketerController extends Controller
     
      public function requestWithdrawal(Request $request)
     {
+        // Earnings keep building up, but nothing can be withdrawn until MARKETER_WITHDRAWALS_ENABLED is switched on
+        if (! config('marketer.withdrawals_enabled')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Withdrawals are not available yet. Your earnings are safe and keep building up.',
+            ], 403);
+        }
+
         $request->validate([
             'amount' => 'required|numeric|min:5000',
             'bank_name' => 'required|string|max:255',
@@ -499,24 +350,28 @@ class MarketerController extends Controller
     }
 
 
-     public function showVendorPayment($vendorId)
+    public function showVendorPayment($vendorId)
     {
         $vendor = User::where('user_type', 'vendor')
             ->where('id', $vendorId)
             ->firstOrFail();
 
         // Verify marketer owns this vendor
-        $marketer = Auth::user()->marketer;
         if ($vendor->referred_by !== Auth::id()) {
             abort(403);
         }
 
-        // Get available payment plans
-        $paymentPlans = PaymentPlan::where('is_active', true)->get();
+        if ($reason = $this->subscriptionCheckout->blockedReason($vendor)) {
+            return redirect()->route('marketer.vendors.show', $vendor->id)->with('error', $reason);
+        }
 
-        return view('marketer.vendors.payment', compact('vendor', 'paymentPlans'));
+        $plan = $this->subscriptionPricing->plan();
+        $options = $this->subscriptionPricing->options($plan);
+        $commissionRate = $this->commissions->rate();
+
+        return view('marketer.vendors.payment', compact('vendor', 'plan', 'options', 'commissionRate'));
     }
-    
+
     public function createProduct($vendorId)
     {
         $vendor = User::where('user_type', 'vendor')

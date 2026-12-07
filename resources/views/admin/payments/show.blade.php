@@ -4,6 +4,8 @@
 @section('page-title', 'Payment Details')
 
 @section('content')
+    @include('staff.partials.flash')
+
     @php($record = $detail->record)
 
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -11,9 +13,20 @@
             <h5 class="mb-1">{{ $record->type->label() }} payment #{{ $record->id }}</h5>
             <span class="badge {{ $record->status->badgeClass() }}">{{ $record->status->label() }}</span>
         </div>
-        <a href="{{ route('admin.payments.index') }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left me-1"></i>Back to payments
-        </a>
+        <div class="d-flex gap-2">
+            @if ($record->status !== \App\Enums\PaymentStatus::Successful)
+                {{-- Asks Paystack again and activates the payment if it was actually paid --}}
+                <form action="{{ route('admin.payments.reverify', [$record->type->value, $record->id]) }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-rotate me-1"></i>Reverify with Paystack
+                    </button>
+                </form>
+            @endif
+            <a href="{{ route('admin.payments.index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Back to payments
+            </a>
+        </div>
     </div>
 
     <div class="row mb-3">

@@ -110,11 +110,21 @@
                     </a>
                 </div>
                 <div class="col-md-3">
-                    <a href="#" class="action-btn action-btn-info" data-bs-toggle="modal"
-                        data-bs-target="#withdrawModal">
-                        <i class="fas fa-money-bill-wave action-icon"></i>
-                        <span class="fw-bold">Withdraw Earnings</span>
-                    </a>
+                    @if (config('marketer.withdrawals_enabled'))
+                        <a href="#" class="action-btn action-btn-info" data-bs-toggle="modal"
+                            data-bs-target="#withdrawModal">
+                            <i class="fas fa-money-bill-wave action-icon"></i>
+                            <span class="fw-bold">Withdraw Earnings</span>
+                        </a>
+                    @else
+                        {{-- Withdrawals are switched off for now, earnings still build up --}}
+                        <span class="action-btn action-btn-info" style="opacity: .6; cursor: not-allowed;"
+                            title="Withdrawals open soon">
+                            <i class="fas fa-money-bill-wave action-icon"></i>
+                            <span class="fw-bold">Withdrawals</span>
+                            <small class="d-block">Coming soon</small>
+                        </span>
+                    @endif
                 </div>
                 <div class="col-md-3">
                     <a href="#" class="action-btn action-btn-warning">
@@ -190,7 +200,7 @@
                                                     class="btn btn-sm btn-outline-modern" title="View Vendor">
                                                     <i class="fas fa-eye"></i>
                                                 </a>
-                                                @if ($vendor->isVendorApproved())
+                                                @if ($vendor->clearedByApproval())
                                                 <a href="{{ route('marketer.products.create', $vendor->id) }}"
                                                     class="btn btn-sm btn-outline-modern" title="Add Product">
                                                     <i class="fas fa-plus"></i>

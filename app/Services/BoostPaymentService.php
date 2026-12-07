@@ -76,7 +76,7 @@ class BoostPaymentService implements PaystackChargeHandler
     public function activateFromWebhook(string $reference, array $transactionData): void
     {
         $subscription = BoostSubscription::where('payment_reference', $reference)
-            ->where('status', 'pending')
+            ->whereIn('status', ['pending', 'failed'])
             ->first();
 
         if (! $subscription) {
