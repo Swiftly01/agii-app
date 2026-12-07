@@ -44,6 +44,7 @@
     </div>
 </div>
 
+@if (config('marketer.withdrawals_enabled'))
 <!-- Withdraw Modal -->
 <div class="modal fade modal-modern" id="withdrawModal" tabindex="-1">
     <div class="modal-dialog">
@@ -106,3 +107,4 @@
         </div>
     </div>
 </div>
+@endif

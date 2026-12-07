@@ -13,6 +13,7 @@ use App\Services\BoostPaymentService;
 use App\Services\Payments\PaystackWebhookDispatcher;
 use App\Services\Sms\SmsManager;
 use App\Services\Spotlight\SpotlightPaymentService;
+use App\Services\Subscription\SubscriptionActivator;
 use App\View\Composers\HeroSpotlightComposer;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
@@ -58,6 +59,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->tag([
             BoostPaymentService::class,
             SpotlightPaymentService::class,
+            SubscriptionActivator::class,
         ], 'paystack.charge_handlers');
 
         $this->app->when(PaystackWebhookDispatcher::class)->needs('$handlers')->giveTagged('paystack.charge_handlers');

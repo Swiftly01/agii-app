@@ -6,6 +6,8 @@ namespace App\Http\Controllers;
 use App\Models\PaymentPlan;
 use App\Models\VendorSubscription;
 use App\Services\PaystackService;
+use App\Services\Subscription\SettlementOutcome;
+use App\Services\Subscription\SubscriptionActivator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +17,7 @@ class CheckoutController extends Controller
 {
     protected $paystackService;
 
-    public function __construct(PaystackService $paystackService)
+    public function __construct(PaystackService $paystackService, private readonly SubscriptionActivator $activator)
     {
         $this->paystackService = $paystackService;
     }
@@ -113,76 +115,30 @@ class CheckoutController extends Controller
             return redirect()->back()->with('error', 'Payment initialization failed. Please try again.');
         }
     }
+    // Where Paystack sends the buyer back, the payment is settled here whether or not the session survived the trip
     public function handleCallback(Request $request)
     {
-        $reference = $request->query('reference');
+        $reference = $request->query('reference') ?? $request->query('trxref');
 
-        if (!$reference) {
-            return redirect()->route('vendor.plans')->with('error', 'Invalid payment reference.');
+        if (! $reference) {
+            return redirect()->route(Auth::check() ? 'vendor.standard-plan.index' : 'login')
+                ->with('error', 'Invalid payment reference.');
         }
 
-        try {
-            // Verify transaction with Paystack
-            $verification = $this->paystackService->verifyTransaction($reference);
+        $outcome = $this->activator->settle($reference);
 
-            if (!$verification['status']) {
-                return redirect()->route('vendor.plans')->with('error', 'Payment verification failed.');
-            }
-
-            $transaction = $verification['data'];
-
-            // Find subscription by payment reference
-            $subscription = VendorSubscription::where('payment_reference', $reference)->first();
-
-            if (!$subscription) {
-                Log::error('Subscription not found for reference: ' . $reference);
-                return redirect()->route('vendor.plans')->with('error', 'Subscription not found.');
-            }
-
-            if ($transaction['status'] === 'success') {
-                DB::beginTransaction();
-
-                // Payment successful
-                $subscription->update([
-                    'status' => 'active',
-                    'payment_reference' => $reference,
-                    'payment_method' => 'paystack',
-                    'payment_details' => [
-                        'gateway_response' => $transaction['gateway_response'],
-                        'channel' => $transaction['channel'],
-                        'ip_address' => $transaction['ip_address'],
-                        'paid_at' => $transaction['paid_at'],
-                        'transaction_date' => $transaction['transaction_date'],
-                        'currency' => $transaction['currency'],
-                        'fees' => $transaction['fees'] / 100, // Convert from kobo
-                    ],
-                    'starts_at' => now(),
-                    'expires_at' => $this->calculateExpiryDate($subscription->billing_cycle, $subscription->months),
-                ]);
-
-                DB::commit();
-
-                return redirect()->route('vendor.dashboard')
-                    ->with('success', 'Payment successful! Your vendor account is now active.');
-            } else {
-                // Payment failed
-                $subscription->update([
-                    'status' => 'failed',
-                    'payment_details' => [
-                        'gateway_response' => $transaction['gateway_response'],
-                        'message' => $transaction['message'],
-                    ]
-                ]);
-
-                return redirect()->route('vendor.plans')
-                    ->with('error', 'Payment failed: ' . ($transaction['message'] ?? 'Unknown error'));
-            }
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error('Payment callback error: ' . $e->getMessage());
-            return redirect()->route('vendor.plans')
-                ->with('error', 'Payment processing error. Please contact support.');
+        // Settled either way, a buyer whose session was lost on the way back is asked to log in to see it
+        if (! Auth::check()) {
+            return redirect()->route('login')->with($outcome->isPaid() ? 'success' : 'error', $outcome->message());
         }
+
+        if ($outcome->isPaid()) {
+            return redirect()->route('vendor.dashboard')->with('success', $outcome->message());
+        }
+
+        $flash = in_array($outcome, [SettlementOutcome::StillPending, SettlementOutcome::VerificationUnavailable], true) ? 'warning' : 'error';
+
+        return redirect()->route('vendor.standard-plan.index')->with($flash, $outcome->message());
     }
 
     public function handleWebhook(Request $request)

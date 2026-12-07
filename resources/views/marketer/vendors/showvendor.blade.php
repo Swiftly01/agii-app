@@ -169,7 +169,7 @@
                                                 class="btn btn-sm btn-outline-modern" title="View Details">
                                                 <i class="fas fa-eye"></i>
                                             </a>
-                                            @if ($vendor->isVendorApproved())
+                                            @if ($vendor->clearedByApproval())
                                             <a href="{{ route('marketer.products.create', $vendor->id) }}"
                                                 class="btn btn-sm btn-outline-modern" title="Add Product">
                                                 <i class="fas fa-plus"></i>

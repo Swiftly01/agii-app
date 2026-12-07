@@ -435,6 +435,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->user_type === 'vendor' && $this->vendor_status === 'approved';
     }
 
+    // True when admin approval does not stand in the way of posting, which is always unless approval is switched on
+    public function clearedByApproval(): bool
+    {
+        return ! config('vendor.approval_required') || $this->isVendorApproved();
+    }
+
     public function isVendorPending(): bool
     {
         return $this->user_type === 'vendor' && $this->vendor_status === 'pending';

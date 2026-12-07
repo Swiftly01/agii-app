@@ -163,7 +163,7 @@
                                         (Optional)</label>
                                     <input type="text" class="form-control" id="referral_code" name="referral_code"
                                         placeholder="Enter referral code if you have one"
-                                        value="{{ old('referral_code') }}">
+                                        value="{{ old('referral_code', request('ref')) }}">
                                     <div class="text-muted small">If someone referred you, enter their code here</div>
                                 </div>
 

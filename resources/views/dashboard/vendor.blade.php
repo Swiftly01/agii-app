@@ -150,10 +150,12 @@
                                 {{ auth()->user()->current_plan->name ?? 'Active Plan' }}
                             </span>
                         @else
-                            <span class="badge bg-warning store-badge">
-                                <i class="bi bi-exclamation-triangle me-1"></i>
-                                No Active Subscription
-                            </span>
+                            <a href="{{ route('vendor.standard-plan.index') }}" class="text-decoration-none">
+                                <span class="badge bg-warning store-badge">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                    No Active Subscription
+                                </span>
+                            </a>
                         @endif
 
                         <!-- Store Status Badge -->
@@ -311,6 +313,17 @@
                     <h3 class="card-title">Quick Actions</h3>
                 </div>
                 <div class="quick-actions">
+                    {{-- Only offered while there is no active subscription --}}
+                    @unless (auth()->user()->hasActiveSubscription())
+                        <div class="action-card" onclick="location.href='{{ route('vendor.standard-plan.index') }}'">
+                            <div class="action-icon">
+                                <i class="bi bi-credit-card"></i>
+                            </div>
+                            <h5 class="action-title">Subscribe</h5>
+                            <p class="action-desc">Activate your subscription to start posting</p>
+                        </div>
+                    @endunless
+
                     <div class="action-card" onclick="location.href='{{ route('products.create', 'product') }}'">
                         <div class="action-icon">
                             <i class="bi bi-plus-circle"></i>

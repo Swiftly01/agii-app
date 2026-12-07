@@ -93,6 +93,15 @@
                                         <a href="{{ route('admin.payments.show', [$payment->type->value, $payment->id]) }}" class="btn btn-sm btn-primary" title="View details">
                                             <i class="fas fa-eye"></i>
                                         </a>
+                                        @if ($payment->status !== \App\Enums\PaymentStatus::Successful)
+                                            {{-- Asks Paystack again and activates the payment if it was actually paid --}}
+                                            <form action="{{ route('admin.payments.reverify', [$payment->type->value, $payment->id]) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-warning" title="Reverify with Paystack">
+                                                    <i class="fas fa-rotate"></i>
+                                                </button>
+                                            </form>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach

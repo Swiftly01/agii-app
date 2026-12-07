@@ -530,7 +530,7 @@
                         <button class="btn btn-info-modern btn-modern" onclick="generateReport()">
                             <i class="fas fa-chart-bar fa-fw"></i> Generate Report
                         </button>
-                        @if ($vendor->isVendorApproved())
+                        @if ($vendor->clearedByApproval())
                             <a href="{{ route('marketer.products.create', $vendor->id) }}"
                                 class="btn btn-warning btn-modern">
                                 <i class="fas fa-plus fa-fw"></i> Add Product
