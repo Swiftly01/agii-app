@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Contracts\Chatable;
+use App\Services\Subscription\ProductVisibility;
 use App\Support\SellerContact;
 use Illuminate\Support\Str;
 
@@ -95,6 +96,12 @@ class Product extends Model implements Chatable
     public function scopeActive($query)
     {
         return $query->where('status', 'active');
+    }
+
+    // Live listings buyers may see, honours the SUBSCRIPTION_HIDE_UNSUBSCRIBED_PRODUCTS switch
+    public function scopePubliclyVisible($query)
+    {
+        return app(ProductVisibility::class)->constrain($query->active());
     }
 
     public function scopePendingApproval($query)

@@ -47,8 +47,7 @@
                     @foreach($serviceCategories as $category)
                         @php
                             $serviceCount = \App\Models\Product::where('category_id', $category->id)
-                                ->where('status', 'active')
-                                ->whereHas('user', fn($q) => $q->whereHas('activeSubscription'))
+                                ->publiclyVisible()
                                 ->count();
                         @endphp
                         
@@ -427,8 +426,7 @@
                         @foreach($serviceCategories->take(10) as $category)
                             @php
                                 $serviceCount = \App\Models\Product::where('category_id', $category->id)
-                                    ->where('status', 'active')
-                                    ->whereHas('user', fn($q) => $q->whereHas('activeSubscription'))
+                                    ->publiclyVisible()
                                     ->count();
                             @endphp
                             

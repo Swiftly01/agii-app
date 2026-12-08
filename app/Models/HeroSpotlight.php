@@ -40,7 +40,7 @@ class HeroSpotlight extends Model
     {
         return $query
             ->where('expires_at', '>', now())
-            ->whereHas('product', fn (Builder $product) => $product->where('status', ProductStatus::Active->value));
+            ->whereHas('product', fn (Builder $product) => $product->publiclyVisible());
     }
 
     public function isActive(): bool

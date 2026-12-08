@@ -8,88 +8,7 @@
             <div class="row g-3">
                 <!-- Left Sidebar - Categories -->
                 <div class="col-lg-3 d-none d-lg-block">
-                    <div class="categories-sidebar bg-white rounded shadow-sm">
-                        <div class="categories-header bg-success text-white p-3 rounded-top">
-                            <h5 class="mb-0"><i class="bi bi-list me-2"></i> ALL CATEGORIES</h5>
-                        </div>
-                        <div class="categories-body">
-                          <ul class="list-unstyled mb-0">
-    <!-- Dynamic Categories from Database -->
-    @foreach ($categories->where('parent_id', null)->take(10) as $mainCategory)
-        @php
-            $hasProducts = \App\Models\Product::where('category_id', $mainCategory->id)
-                ->where('status', 'active')
-                ->whereHas('user', fn ($q) => $q->whereHas('activeSubscription'))
-                ->exists();
-
-            $subCategories = $categories->where('parent_id', $mainCategory->id);
-        @endphp
-
-        @if ($hasProducts)
-            <li class="border-bottom category-item position-relative"
-                data-category="{{ $mainCategory->slug }}">
-
-                <!-- MAIN CATEGORY LINK -->
-                <a href="{{ route('home.category', ['category' => $mainCategory->slug]) }}"
-                   class="d-flex align-items-center justify-content-between p-3 text-dark text-decoration-none">
-                    <span>
-                        @if ($mainCategory->icon)
-                            <i class="{{ $mainCategory->icon }} me-2"></i>
-                        @else
-                            <i class="bi bi-grid me-2"></i>
-                        @endif
-                        {{ $mainCategory->name }}
-                    </span>
-
-                    @if ($subCategories->count() > 0)
-                        <i class="bi bi-chevron-right"></i>
-                    @endif
-                </a>
-
-                <!-- SUBCATEGORIES DROPDOWN -->
-                @if ($subCategories->count() > 0)
-                    <div
-                        class="subcategories-dropdown bg-white shadow-sm rounded p-3 position-absolute start-100 top-0 d-none"
-                        style="min-width: 320px; z-index: 1000;">
-                        <div class="row">
-                            @foreach ($subCategories as $subCategory)
-                                @php
-                                    $hasSubProducts = \App\Models\Product::where('category_id', $subCategory->id)
-                                        ->where('status', 'active')
-                                        ->whereHas('user', fn ($q) => $q->whereHas('activeSubscription'))
-                                        ->exists();
-                                @endphp
-
-                                @if ($hasSubProducts)
-                                    <div class="col-6 mb-2">
-                                        <!-- SUBCATEGORY LINK -->
-                                        <a href="{{ route('home.category', ['category' => $subCategory->slug]) }}"
-                                           class="text-dark text-decoration-none d-block p-2 rounded hover-bg">
-                                            {{ $subCategory->name }}
-                                            <small class="text-muted d-block">
-                                                {{ $subCategory->products_count ?? 0 }} items
-                                            </small>
-                                        </a>
-                                    </div>
-                                @endif
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-            </li>
-        @endif
-    @endforeach
-
-    <!-- VIEW ALL PRODUCTS -->
-    <li class="text-center p-3">
-        <a href="{{ route('products.index') }}" class="text-success fw-bold">
-            <i class="bi bi-grid-3x3-gap me-1"></i> View All Products
-        </a>
-    </li>
-</ul>
-
-                        </div>
-                    </div>
+                    @include('home.category-sidebar')
                 </div>
 
                 <!-- Main Hero Section -->
@@ -107,16 +26,22 @@
                                         <a href="/login" class="btn btn-outline-light btn-lg fw-bold">Sign In</a>
                                     </div>
                                 </div>
-                                <div class="col-lg-6 text-center d-none d-lg-block">
-                                    <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" 
-                                         alt="Shopping" class="img-fluid rounded-3">
+                                <div class="col-lg-6 mt-4 mt-lg-0">
+                                    <!-- Paid spotlights take the image slot, the stock photo shows when nobody has paid -->
+                                    @include('home.hero-spotlight', [
+                                        'houseBanners' => false,
+                                        'height' => 334,
+                                        'fallbackImage' => 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80',
+                                    ])
                                 </div>
                             </div>
                         </div>
                         @endguest
                         
-                        <!-- Banner Slider: guests only see it when a vendor has paid for a spotlight -->
-                        @include('home.hero-spotlight', ['houseBanners' => auth()->check()])
+                        <!-- Signed-in users have no welcome banner, so the carousel is their hero -->
+                        @auth
+                            @include('home.hero-spotlight', ['houseBanners' => true])
+                        @endauth
 
                         <!-- Quick Categories Grid -->
                         <div class="quick-categories p-3 border-top">
@@ -124,8 +49,7 @@
                                 @foreach($categories->where('parent_id', null)->where('is_featured', true)->take(6) as $featuredCategory)
                                     @php
                                         $hasProducts = \App\Models\Product::where('category_id', $featuredCategory->id)
-                                            ->where('status', 'active')
-                                            ->whereHas('user', fn($q) => $q->whereHas('activeSubscription'))
+                                            ->publiclyVisible()
                                             ->exists();
                                     @endphp
                                     
@@ -951,8 +875,14 @@
 
     /* Categories Sidebar */
     .jumia-hero .categories-sidebar {
-        height: 400px;
-        overflow-y: auto;
+        min-height: 400px;
+    }
+
+    /* Spotlight carousel sits inside the welcome banner as a rounded card */
+    .welcome-banner .hero-banner {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .15);
     }
 
     .category-item {
@@ -963,14 +893,16 @@
         background-color: #f8f9fa;
     }
 
-    .category-item:hover .subcategories-dropdown {
-        display: block !important;
-    }
-
     .subcategories-dropdown {
-        min-width: 300px;
+        display: none;
+        min-width: 320px;
         z-index: 1000;
         border: 1px solid #dee2e6;
+    }
+
+    .category-item:hover .subcategories-dropdown,
+    .category-item:focus-within .subcategories-dropdown {
+        display: block;
     }
 
     .hover-bg:hover {
@@ -1205,7 +1137,7 @@
             font-size: 14px !important;
         }
         
-        .welcome-banner .col-lg-6:last-child {
+        .welcome-banner .hero-fallback-image {
             display: none;
         }
 
@@ -1604,24 +1536,6 @@
                 wrap: true
             });
         }
-        
-        // Category hover effects
-        const categoryItems = document.querySelectorAll('.category-item');
-        categoryItems.forEach(item => {
-            item.addEventListener('mouseenter', function() {
-                const dropdown = this.querySelector('.subcategories-dropdown');
-                if (dropdown) {
-                    dropdown.classList.remove('d-none');
-                }
-            });
-            
-            item.addEventListener('mouseleave', function() {
-                const dropdown = this.querySelector('.subcategories-dropdown');
-                if (dropdown) {
-                    dropdown.classList.add('d-none');
-                }
-            });
-        });
         
         // Price range validation
         const minPriceInputs = document.querySelectorAll('input[name="min_price"]');

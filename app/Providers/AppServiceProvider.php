@@ -14,6 +14,7 @@ use App\Services\Payments\PaystackWebhookDispatcher;
 use App\Services\Sms\SmsManager;
 use App\Services\Spotlight\SpotlightPaymentService;
 use App\Services\Subscription\SubscriptionActivator;
+use App\View\Composers\CategoryMenuComposer;
 use App\View\Composers\HeroSpotlightComposer;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
@@ -51,6 +52,9 @@ class AppServiceProvider extends ServiceProvider
 
         // The hero partial always receives the paid spotlight products
         View::composer('home.hero-spotlight', HeroSpotlightComposer::class);
+
+        // The sidebar partial always receives the categories that have live listings
+        View::composer('home.category-sidebar', CategoryMenuComposer::class);
     }
 
     // Add a class implementing PaystackChargeHandler here and the central webhook settles its payments too

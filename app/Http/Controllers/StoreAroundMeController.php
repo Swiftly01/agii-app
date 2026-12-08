@@ -71,7 +71,7 @@ class StoreAroundMeController extends Controller
         $nearbyVendors = $this->getNearbyVendorsWithCoordinates($userLat, $userLng, $radiusKm);
 
         // Get products - if we have nearby vendors, show their products first
-        $productsQuery = Product::where('status', 'active');
+        $productsQuery = Product::publiclyVisible();
 
         // If we have nearby vendors, prioritize their products
         if ($nearbyVendors->count() > 0) {
@@ -132,14 +132,14 @@ class StoreAroundMeController extends Controller
                         ->where('is_active', true)
                         ->whereIn('user_id', $nearbyVendors->pluck('id'))
                         ->whereHas('user', fn($q) => $q->whereHas('activeSubscription'))
-                        ->whereHas('products', fn($q) => $q->where('status', 'active'))
+                        ->whereHas('products', fn($q) => $q->publiclyVisible())
                         ->inRandomOrder()
                         ->limit(10)
                         ->get();
 
 
 
-        $featuredProducts = Product::where('status', 'active')
+        $featuredProducts = Product::publiclyVisible()
             ->where('featured', true)
             ->limit(8)
             ->get();
@@ -165,7 +165,7 @@ class StoreAroundMeController extends Controller
 
         // Build products query with filters
         $productsQuery = Product::where('user_id', $vendorId)
-            ->where('status', 'active');
+            ->publiclyVisible();
 
         // Apply sorting
         $sort = $request->get('sort', 'latest');
@@ -537,7 +537,7 @@ class StoreAroundMeController extends Controller
             ->where('local_government', $lga)
             ->get()
             ->map(function ($vendor) {
-                $vendor->products_count = $vendor->products()->where('status', 'active')->count();
+                $vendor->products_count = $vendor->products()->publiclyVisible()->count();
                 return $vendor;
             });
 

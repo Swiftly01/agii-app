@@ -1,5 +1,9 @@
-{{-- Hero carousel: paid vendor spotlights first, stock banners only when asked for via $houseBanners and nobody has paid --}}
-@if ($spotlightProducts->isNotEmpty() || ($houseBanners ?? false))
+{{-- Hero carousel: paid vendor spotlights first, then a single $fallbackImage, then stock banners when $houseBanners is set --}}
+@php($height = $height ?? 400)
+
+@if ($spotlightProducts->isEmpty() && ($fallbackImage ?? false))
+    <img src="{{ $fallbackImage }}" alt="Shopping" class="hero-fallback-image img-fluid rounded-3 d-none d-lg-block mx-auto">
+@elseif ($spotlightProducts->isNotEmpty() || ($houseBanners ?? false))
     <div class="hero-banner">
         @if ($spotlightProducts->isNotEmpty())
             <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel">
@@ -16,7 +20,7 @@
                         <div @class(['carousel-item', 'active' => $loop->first])>
                             <a href="{{ route('product.show', $product->slug) }}">
                                 <img src="{{ $product->image_urls[0] ?? asset(\App\Models\Product::VIDEO_PLACEHOLDER) }}"
-                                     class="d-block w-100" alt="{{ $product->title }}" style="height: 400px; object-fit: cover;">
+                                     class="d-block w-100" alt="{{ $product->title }}" style="height: {{ $height }}px; object-fit: cover;">
                             </a>
 
                             <div class="spotlight-caption">
@@ -58,15 +62,15 @@
                 <div class="carousel-inner">
                     <div class="carousel-item active">
                         <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&h=400&q=80" 
-                             class="d-block w-100" alt="Tech Deals" style="height: 400px; object-fit: cover;">
+                             class="d-block w-100" alt="Tech Deals" style="height: {{ $height }}px; object-fit: cover;">
                     </div>
                     <div class="carousel-item">
                         <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&h=400&q=80" 
-                             class="d-block w-100" alt="Fashion Sale" style="height: 400px; object-fit: cover;">
+                             class="d-block w-100" alt="Fashion Sale" style="height: {{ $height }}px; object-fit: cover;">
                     </div>
                     <div class="carousel-item">
                         <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&h=400&q=80" 
-                             class="d-block w-100" alt="Home Appliances" style="height: 400px; object-fit: cover;">
+                             class="d-block w-100" alt="Home Appliances" style="height: {{ $height }}px; object-fit: cover;">
                     </div>
                 </div>
                 <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
