@@ -19,7 +19,10 @@ return [
     'vat_inclusive' => (bool) env('SUBSCRIPTION_VAT_INCLUSIVE', true),
 
     // Who must hold an active subscription to post: marketer_vendors, all_vendors or none, set SUBSCRIPTION_REQUIRED_FOR in .env
-    'required_for' => env('SUBSCRIPTION_REQUIRED_FOR', 'marketer_vendors'),
+    'required_for' => env('SUBSCRIPTION_REQUIRED_FOR') ?: 'marketer_vendors',
+
+    // true hides the products of covered vendors without an active subscription from buyers, false (default) keeps them visible, set SUBSCRIPTION_HIDE_UNSUBSCRIBED_PRODUCTS in .env
+    'hide_unsubscribed_products' => (bool) env('SUBSCRIPTION_HIDE_UNSUBSCRIBED_PRODUCTS', false),
 
     // The older Basic, Advance and Premium plans, false hides them and leaves only the plan above on sale
     'tiered_plans_enabled' => (bool) env('SUBSCRIPTION_TIERED_PLANS_ENABLED', false),

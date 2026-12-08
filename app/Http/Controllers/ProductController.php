@@ -41,7 +41,7 @@ class ProductController extends Controller
 
                 // Get all hotel products grouped by user
                 $hotelProducts = Product::with(['user', 'category'])
-                    ->where('status', 'active')
+                    ->publiclyVisible()
                     ->where('category_id', $catModel->id)
                     ->orderBy('user_id')
                     ->get();
@@ -68,7 +68,7 @@ class ProductController extends Controller
             $serviceCategories = Category::where('type', 'service')->get();
 
             $servicesQuery = Product::with(['user', 'category'])
-                ->where('status', 'active')
+                ->publiclyVisible()
                 ->whereHas('category', fn($q) => $q->where('type', 'service'));
 
             // Filter by category
@@ -183,7 +183,7 @@ class ProductController extends Controller
         // PRODUCTS PAGE - With Hotel Special Case
         // -----------------------------------------
         $productsQuery = Product::with(['user', 'category'])
-            ->where('status', 'active');
+            ->publiclyVisible();
 
         // Filter
         if ($category && !$isHotelCategory) { // Skip category filter for hotels since we handle it differently
@@ -304,7 +304,7 @@ class ProductController extends Controller
                 ->get();
 
             $featuredProducts = Product::with(['user', 'category'])
-                ->where('status', 'active')
+                ->publiclyVisible()
                 ->where(function ($q) {
                     $q->where('featured', true)
                         ->orWhere(function ($q2) {
@@ -320,13 +320,14 @@ class ProductController extends Controller
             $serviceCategories = Category::where('type', 'service')->get();
 
             $featuredServices = Product::with(['user', 'category'])
-                ->where('status', 'active')
+                ->publiclyVisible()
                 ->whereHas('category', fn($q) => $q->where('type', 'service'))
                 ->orderBy('created_at', 'desc')
                 ->limit(12)
                 ->get();
 
-            $featuredHotels = Product::where('category_id', 35)
+            $featuredHotels = Product::publiclyVisible()
+                ->where('category_id', 35)
                 ->take(10)
                 ->get();
 
@@ -359,7 +360,7 @@ class ProductController extends Controller
         // Normal products view (for /products route)
         // Get a default set of featured services for the products page
         $featuredServices = Product::with(['user', 'category'])
-            ->where('status', 'active')
+            ->publiclyVisible()
             ->whereHas('category', fn($q) => $q->where('type', 'service'))
             ->orderBy('created_at', 'desc')
             ->limit(12)
@@ -391,7 +392,7 @@ class ProductController extends Controller
         }
 
         $hotels = Product::with(['user', 'category'])
-            ->where('status', 'active')
+            ->publiclyVisible()
             ->where('user_id', $userId)
             ->where('category_id', $hotelCategory->id)
             ->orderBy('created_at', 'desc')
@@ -421,7 +422,7 @@ class ProductController extends Controller
                 $isHotelCategory = true;
 
                 $hotelProducts = Product::with(['user', 'category'])
-                    ->where('status', 'active')
+                    ->publiclyVisible()
                     ->where('category_id', $catModel->id)
                     ->orderBy('user_id')
                     ->get();
@@ -450,7 +451,7 @@ class ProductController extends Controller
 
         if (!$isHotelCategory) {
             $productsQuery = Product::with(['user', 'category'])
-                ->where('status', 'active');
+                ->publiclyVisible();
 
             // Category filter
             if ($category) {
@@ -542,7 +543,7 @@ class ProductController extends Controller
             ->get();
 
         $featuredProducts = Product::with(['user', 'category'])
-            ->where('status', 'active')
+            ->publiclyVisible()
             ->where(function ($q) {
                 $q->where('featured', true)
                     ->orWhere(function ($q2) {
@@ -557,13 +558,14 @@ class ProductController extends Controller
         $serviceCategories = Category::where('type', 'service')->get();
 
         $featuredServices = Product::with(['user', 'category'])
-            ->where('status', 'active')
+            ->publiclyVisible()
             ->whereHas('category', fn($q) => $q->where('type', 'service'))
             ->latest()
             ->limit(12)
             ->get();
 
-        $featuredHotels = Product::where('category_id', 35)
+        $featuredHotels = Product::publiclyVisible()
+                ->where('category_id', 35)
             ->latest()
             ->limit(10)
             ->get();
@@ -592,7 +594,7 @@ class ProductController extends Controller
             ->when(
                 ! (Auth::check() && Auth::user()->isAdmin()),
                 fn($q) => $q->where(function ($q) {
-                    $q->where('status', 'active');
+                    $q->publiclyVisible();
                     if (Auth::check()) {
                         $q->orWhere('user_id', Auth::id());
                     }
@@ -610,7 +612,7 @@ class ProductController extends Controller
         $relatedProducts = Product::with(['user', 'category'])
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
-            ->where('status', 'active')
+            ->publiclyVisible()
             ->limit(4)
             ->get();
 
@@ -627,7 +629,7 @@ class ProductController extends Controller
     public function boosted(Request $request)
     {
         $products = Product::with(['user', 'category'])
-            ->where('status', 'active')
+            ->publiclyVisible()
             ->boosted()
             ->orderBy('boost_expires_at', 'desc')
             ->paginate(20)
@@ -642,7 +644,7 @@ class ProductController extends Controller
 
         $products = Product::with(['user', 'category'])
             ->where('category_id', $category->id)
-            ->where('status', 'active')
+            ->publiclyVisible()
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
@@ -796,7 +798,7 @@ class ProductController extends Controller
         $vendorIds = $nearbyVendors->pluck('id')->toArray();
 
         $productsQuery = Product::whereIn('user_id', $vendorIds)
-            ->where('status', 'active');
+            ->publiclyVisible();
 
         // Filter by category if provided
         if ($category) {
@@ -835,7 +837,7 @@ class ProductController extends Controller
 
 
 
-        $featuredProducts = Product::where('status', 'active')
+        $featuredProducts = Product::publiclyVisible()
             ->where('featured', true)
             ->limit(8)
             ->get();
@@ -871,7 +873,7 @@ class ProductController extends Controller
             sin(radians(?)) * sin(radians(locations.latitude)))) <= ?
         ", [$userLat, $userLng, $userLat, $radiusKm])
             ->with(['products' => function ($query) {
-                $query->where('status', 'active');
+                $query->publiclyVisible();
             }])
             ->get()
             ->each(function ($vendor) use ($userLat, $userLng) {
@@ -893,7 +895,7 @@ class ProductController extends Controller
         $vendorIds = $nearbyVendors->pluck('id')->toArray();
 
         $productsQuery = Product::whereIn('user_id', $vendorIds)
-            ->where('status', 'active');
+            ->publiclyVisible();
 
         if ($category) {
             $categoryModel = Category::where('slug', $category)->first();
@@ -908,7 +910,7 @@ class ProductController extends Controller
 
         $categories = Category::where('status', 'active')->get();
         $featuredStores = User::where('user_type', 'vendor')->where('featured', true)->limit(6)->get();
-        $featuredProducts = Product::where('featured', true)->limit(8)->get();
+        $featuredProducts = Product::publiclyVisible()->where('featured', true)->limit(8)->get();
 
         return view('store', compact(
             'products',
@@ -1073,7 +1075,7 @@ class ProductController extends Controller
         $relatedProducts = Product::with(['user', 'category'])
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
-            ->where('status', 'active')
+            ->publiclyVisible()
             ->limit(4)
             ->get();
         return view('products.show', compact('product', 'relatedProducts'));

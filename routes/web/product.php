@@ -65,8 +65,8 @@ Route::get('/user/{user}/hotels', [ProductController::class, 'userHotels'])->nam
 Route::middleware(['auth'])->group(function () {
 
     Route::middleware([CheckSubscription::class])->group(function () {
-        // CREATE PRODUCT — vendor must be admin-approved before they can list
-        Route::middleware(['vendor.approved'])->group(function () {
+        // CREATE PRODUCT — vendor must be admin-approved and, when the subscription rule covers them, subscribed before they can list
+        Route::middleware(['vendor.approved', 'vendor.can-post'])->group(function () {
             // Each listing form (rent, sale) is registered per category slug, before the generic /sell/{type}
             foreach (array_keys(config('listing_forms')) as $slug) {
                 Route::get("/sell/{$slug}", [RealEstateListingController::class, 'create'])->defaults('category', $slug)->name("products.create.{$slug}");

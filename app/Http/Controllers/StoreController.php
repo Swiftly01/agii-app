@@ -250,13 +250,13 @@ class StoreController extends Controller
         // Get paginated products
         $products = Product::with(['category', 'user'])
             ->where('store_id', $store->id)
-            ->where('status', 'active')
+            ->publiclyVisible()
             ->orderBy('created_at', 'desc')
             ->paginate(12);
 
         // Get store statistics
         $stats = [
-            'total_products' => Product::where('store_id', $store->id)->where('status', 'active')->count(),
+            'total_products' => Product::where('store_id', $store->id)->publiclyVisible()->count(),
             // 'total_services' => $store->services()->where('is_active', true)->count(),
             'average_rating' => $store->rating,
             'total_views' => Product::where('store_id', $store->id)->sum('views'),
@@ -265,7 +265,7 @@ class StoreController extends Controller
 
         // Get unique categories for filtering
         $categories = Category::whereHas('products', function ($query) use ($store) {
-            $query->where('store_id', $store->id)->where('status', 'active');
+            $query->where('store_id', $store->id)->publiclyVisible();
         })->get();
 
         return view('stores.show', compact('store', 'products', 'stats', 'categories'));
