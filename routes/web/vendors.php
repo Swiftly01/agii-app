@@ -27,7 +27,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/vendors/{vendor}', [MarketerController::class, 'showVendor'])->name('marketer.vendors.show');
 
         // Product management
-        Route::get('/vendors/{vendor}/products/create', [MarketerController::class, 'createProduct'])->name('marketer.products.create');
+        // The optional type picks the product or service form, product when omitted
+        Route::get('/vendors/{vendor}/products/create/{type?}', [MarketerController::class, 'createProduct'])
+            ->where('type', 'product|service')
+            ->name('marketer.products.create');
         Route::post('/vendors/{vendor}/products', [MarketerController::class, 'storeProduct'])->name('marketer.products.store');
 
         // Product show and update routes (using your preferred structure)

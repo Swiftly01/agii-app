@@ -372,7 +372,7 @@ class MarketerController extends Controller
         return view('marketer.vendors.payment', compact('vendor', 'plan', 'options', 'commissionRate'));
     }
 
-    public function createProduct($vendorId)
+    public function createProduct($vendorId, string $type = 'product')
     {
         $vendor = User::where('user_type', 'vendor')
             ->where('id', $vendorId)
@@ -388,9 +388,10 @@ class MarketerController extends Controller
                 ->with('error', $this->postingPolicy->deniedMessage($vendor));
         }
 
-        $categories = \App\Models\Category::all();
+        // Main categories of the chosen type, the same list vendors get on their own sell page
+        $categories = Category::active()->mainCategories()->byType($type)->get();
 
-        return view('marketer.products.create', compact('vendor', 'categories'));
+        return view('marketer.products.create', compact('vendor', 'categories', 'type'));
     }
     
     
