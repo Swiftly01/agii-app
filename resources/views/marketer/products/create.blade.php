@@ -1,6 +1,9 @@
 @extends('layout.layout')
-@section('title', 'Sell on Agii - List Your Product')
+@section('title', $type === 'service' ? 'Sell on Agii - List Your Service' : 'Sell on Agii - List Your Product')
 @section('content')
+
+    {{-- Wording used across the form for the chosen listing type --}}
+    @php($listingLabel = $type === 'service' ? 'service' : 'product')
 
     <section class="py-5">
         <div class="container-fluid">
@@ -8,7 +11,7 @@
                 <div class="col-lg-10">
                     <div class="text-center mb-5">
                         <h1 class="display-5 fw-bold mb-3">Sell on Agii</h1>
-                        <p class="lead text-muted">List your product and reach thousands of potential buyers</p>
+                        <p class="lead text-muted">List your {{ $listingLabel }} and reach thousands of potential buyers</p>
                     </div>
 
                     <!-- Progress Bar -->
@@ -42,8 +45,8 @@
                         <input type="hidden" name="vendor_id" value="{{ $vendor->id }}">
                         <!-- Step 1: Category Selection -->
                         <div class="form-step active" id="step1">
-                            <h3 class="section-title">Choose Product Category</h3>
-                            <p class="text-muted mb-4">Select the category that best matches your product</p>
+                            <h3 class="section-title">Choose {{ ucfirst($listingLabel) }} Category</h3>
+                            <p class="text-muted mb-4">Select the category that best matches your {{ $listingLabel }}</p>
 
                             <div class="row g-4" id="categoryOptions">
                                 @foreach ($categories as $category)

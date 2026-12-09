@@ -174,6 +174,10 @@
                                                 class="btn btn-sm btn-outline-modern" title="Add Product">
                                                 <i class="fas fa-plus"></i>
                                             </a>
+                                            <a href="{{ route('marketer.products.create', ['vendor' => $vendor->id, 'type' => 'service']) }}"
+                                                class="btn btn-sm btn-outline-modern" title="Add Service">
+                                                <i class="fas fa-concierge-bell"></i>
+                                            </a>
                                             @else
                                             <span class="badge bg-warning text-dark" title="Awaiting admin approval">Pending approval</span>
                                             @endif

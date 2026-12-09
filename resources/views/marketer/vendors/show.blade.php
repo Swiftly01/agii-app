@@ -535,6 +535,10 @@
                                 class="btn btn-warning btn-modern">
                                 <i class="fas fa-plus fa-fw"></i> Add Product
                             </a>
+                            <a href="{{ route('marketer.products.create', ['vendor' => $vendor->id, 'type' => 'service']) }}"
+                                class="btn btn-warning btn-modern">
+                                <i class="fas fa-concierge-bell fa-fw"></i> Add Service
+                            </a>
                         @else
                             <span class="btn btn-secondary btn-modern disabled"
                                 title="Products can be added once an admin approves this vendor">
