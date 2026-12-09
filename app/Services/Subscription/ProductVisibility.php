@@ -31,12 +31,13 @@ final class ProductVisibility
         };
     }
 
-    // Owners the rule does not cover, or covered owners who hold an active subscription
+    // Owners the rule does not cover (including vendors of an exempt marketer), or covered owners who hold an active subscription
     private function notCovered(Builder $owner, bool $marketerVendorsOnly): Builder
     {
         return $owner->where(function (Builder $q) use ($marketerVendorsOnly) {
             $q->where('user_type', '!=', 'vendor')
-                ->orWhereHas('subscriptions', fn (Builder $subscription) => $subscription->active());
+                ->orWhereHas('subscriptions', fn (Builder $subscription) => $subscription->active())
+                ->orWhereIn('referred_by', Marketer::subscriptionExempt()->select('user_id'));
 
             if ($marketerVendorsOnly) {
                 $q->orWhereNull('referred_by')

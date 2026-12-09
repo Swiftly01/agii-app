@@ -49,6 +49,20 @@ class AdminMarketerController extends Controller
         return back()->with('success', "{$marketer->user->full_name}'s application was rejected.");
     }
 
+    // Lets an admin switch the subscription exemption on or off for one marketer's vendors
+    public function updateSubscriptionExemption(Request $request, Marketer $marketer): RedirectResponse
+    {
+        $exempt = $request->boolean('exempt');
+
+        $marketer->update(['subscription_exempt' => $exempt]);
+
+        $name = $marketer->user->full_name;
+
+        return back()->with('success', $exempt
+            ? "{$name}'s vendors can now post without a subscription."
+            : "{$name}'s vendors now need a subscription to post.");
+    }
+
     // PDF of the vendors marketers added: every marketer's by default, or one marketer's with ?marketer={id}
     public function exportVendorsPdf(Request $request)
     {

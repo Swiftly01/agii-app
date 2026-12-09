@@ -23,6 +23,9 @@
                         {{ $marketer->is_active ? 'Active' : 'Inactive' }}
                     </span>
                     <span class="badge {{ $marketer->status->badgeClass() }} ms-1">{{ $marketer->status->label() }}</span>
+                    @if ($marketer->isSubscriptionExempt())
+                        <span class="badge bg-info ms-1">Vendors exempt from subscription</span>
+                    @endif
                 </div>
                 @if ($marketer->isRejected() && $marketer->rejection_reason)
                     <p class="mt-2 mb-0 text-danger"><strong>Rejected:</strong> {{ $marketer->rejection_reason }}</p>
@@ -30,6 +33,16 @@
             </div>
             <div class="d-flex gap-2 align-items-start">
                 @include('admin.marketers.partials.review-actions', ['marketer' => $marketer])
+                @if ($marketer->isApproved())
+                    {{-- Exempt marketers add vendors who can post without a subscription --}}
+                    <form method="POST" action="{{ route('admin.marketers.subscription-exemption', $marketer) }}">
+                        @csrf
+                        <input type="hidden" name="exempt" value="{{ $marketer->isSubscriptionExempt() ? 0 : 1 }}">
+                        <button type="submit" class="btn btn-outline-primary">
+                            {{ $marketer->isSubscriptionExempt() ? 'Require subscription again' : 'Exempt vendors from subscription' }}
+                        </button>
+                    </form>
+                @endif
                 <a href="{{ route('admin.marketers.vendors.export-pdf', ['marketer' => $marketer->id]) }}" class="btn btn-danger">
                     <i class="fas fa-file-pdf me-2"></i>Export Vendors PDF
                 </a>

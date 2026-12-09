@@ -35,6 +35,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/marketers/{marketer}/certificate/view', [AdminMarketerController::class, 'viewCertificate'])->name('admin.marketers.certificate.view');
     Route::post('/marketers/{marketer}/approve', [AdminMarketerController::class, 'approve'])->name('admin.marketers.approve');
     Route::post('/marketers/{marketer}/reject', [AdminMarketerController::class, 'reject'])->name('admin.marketers.reject');
+    Route::post('/marketers/{marketer}/subscription-exemption', [AdminMarketerController::class, 'updateSubscriptionExemption'])->name('admin.marketers.subscription-exemption');
 
     // Products Management
     Route::get('/products', [AdminController::class, 'productsForApproval'])->name('admin.products.index');
