@@ -27,6 +27,7 @@ class Marketer extends Model
         'pending_earnings',
         'paid_earnings',
         'is_active',
+        'subscription_exempt',
         'approved_at',
         'approved_by',
         'notes',
@@ -49,6 +50,7 @@ class Marketer extends Model
         'pending_earnings' => 'decimal:2',
         'paid_earnings' => 'decimal:2',
         'is_active' => 'boolean',
+        'subscription_exempt' => 'boolean',
         'approved_at' => 'datetime',
         'status' => MarketerStatus::class,
         'years_of_experience' => 'integer',
@@ -67,6 +69,18 @@ class Marketer extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    // Marketers whose vendors may post without a subscription
+    public function scopeSubscriptionExempt($query)
+    {
+        return $query->where('subscription_exempt', true);
+    }
+
+    // True when this marketer's vendors skip the subscription rule
+    public function isSubscriptionExempt(): bool
+    {
+        return $this->subscription_exempt;
     }
 
     // True when the marketer attached an optional certificate at sign up
