@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\AdminPermission as P;
+use App\Http\Controllers\Admin\MarketerVendorExportController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\RoleMemberController;
 use App\Http\Controllers\AdminAnalyticsController;
@@ -31,7 +32,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,staff'])
     Route::controller(AdminMarketerController::class)->prefix('marketers')->name('marketers.')->group(function () use ($can) {
         Route::middleware($can(P::ViewMarketers))->group(function () {
             Route::get('/', 'index')->name('index');
-            Route::get('/vendors/export-pdf', 'exportVendorsPdf')->name('vendors.export-pdf');
+            Route::get('/vendors/export-pdf', MarketerVendorExportController::class)->name('vendors.export-pdf');
             Route::get('/{marketer}', 'show')->name('show');
             Route::get('/{marketer}/certificate', 'certificate')->name('certificate');
             Route::get('/{marketer}/certificate/view', 'viewCertificate')->name('certificate.view');

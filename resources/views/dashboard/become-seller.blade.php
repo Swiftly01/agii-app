@@ -71,6 +71,16 @@
                                 </select>
                             </div>
 
+                            @unless ($user->address)
+                                <div class="mb-3">
+                                    <label for="address" class="form-label fw-semibold">Address <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control @error('address') is-invalid @enderror" id="address" name="address"
+                                        value="{{ old('address') }}" placeholder="Your shop or business address" required
+                                        maxlength="{{ \App\Support\AddressRules::MAX_LENGTH }}">
+                                    @error('address')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                            @endunless
+
                             <div class="mb-4">
                                 <label for="whatsappNumber" class="form-label fw-semibold">WhatsApp Number</label>
                                 <input type="text" class="form-control" id="whatsappNumber" name="whatsapp_number"

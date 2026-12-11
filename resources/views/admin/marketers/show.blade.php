@@ -43,9 +43,7 @@
                         </button>
                     </form>
                 @endif
-                <a href="{{ route('admin.marketers.vendors.export-pdf', ['marketer' => $marketer->id]) }}" class="btn btn-danger">
-                    <i class="fas fa-file-pdf me-2"></i>Export Vendors PDF
-                </a>
+                @include('admin.marketers.partials.export-form', ['marketer' => $marketer])
                 <a href="{{ route('admin.marketers.index') }}" class="btn btn-secondary">
                     <i class="fas fa-arrow-left me-2"></i>Back to Marketers
                 </a>
@@ -214,9 +212,7 @@
         <div class="card-header d-flex justify-content-between align-items-center">
             <h6 class="card-title mb-0">Referrals</h6>
             @if ($referrals->total() > 0)
-                <a href="{{ route('admin.marketers.vendors.export-pdf', ['marketer' => $marketer->id]) }}" class="btn btn-sm btn-danger">
-                    <i class="fas fa-file-pdf me-1"></i>Export Referrals PDF
-                </a>
+                @include('admin.marketers.partials.export-form', ['marketer' => $marketer, 'label' => 'Export Referrals PDF'])
             @endif
         </div>
         <div class="card-body">

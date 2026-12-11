@@ -6,6 +6,7 @@ use App\Enums\MarketerStatus;
 use App\Models\CommissionTransaction;
 use App\Models\Marketer;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -58,7 +59,8 @@ class MarketerDirectory
     }
 
     // Every vendor a marketer added (all marketers when none is given), newest first, for the PDF export
-    public function vendorsForExport(?Marketer $marketer = null): Collection
+    // Pass a month to keep only the vendors onboarded in that calendar month
+    public function vendorsForExport(?Marketer $marketer = null, ?CarbonImmutable $month = null): Collection
     {
         $vendors = User::query()
             ->where('user_type', 'vendor')
@@ -67,6 +69,7 @@ class MarketerDirectory
                 fn (Builder $query) => $query->where('referred_by', $marketer->user_id),
                 fn (Builder $query) => $query->whereIn('referred_by', Marketer::select('user_id')),
             )
+            ->when($month, fn (Builder $query) => $query->whereBetween('created_at', [$month->startOfMonth(), $month->endOfMonth()]))
             ->withCount('products')
             ->with('activeSubscription')
             ->latest()

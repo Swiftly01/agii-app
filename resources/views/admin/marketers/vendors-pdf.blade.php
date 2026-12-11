@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Vendors added by {{ $marketer ? ($marketer->user?->full_name ?: 'marketer') : 'marketers' }}</title>
+    <title>Vendors added by {{ $marketer ? ($marketer->user?->full_name ?: 'marketer') : 'marketers' }}{{ $month ? ' - ' . $month->format('F Y') : '' }}</title>
     <style>
         @page { margin: 24px 28px; } 
         body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 10px; color: #1f2937; }
@@ -26,7 +26,7 @@
         </div>
     @endif
 
-    <h1>Vendors added by {{ $marketer ? ($marketer->user?->full_name ?: 'marketer') : 'marketers' }}</h1>
+    <h1>Vendors added by {{ $marketer ? ($marketer->user?->full_name ?: 'marketer') : 'marketers' }}@if ($month) &middot; {{ $month->format('F Y') }}@endif</h1>
     <div class="meta">
         Generated {{ $generatedAt->format('M d, Y H:i') }} by {{ $generatedBy }}
         @if ($marketer) &middot; Referral code {{ $marketer->referral_code }} @endif
@@ -73,7 +73,7 @@
                     <td>{{ $vendor->created_at?->format('M d, Y') ?? '-' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="11" class="muted" style="text-align:center; padding:18px;">No vendors have been added yet.</td></tr>
+                <tr><td colspan="11" class="muted" style="text-align:center; padding:18px;">{{ $month ? 'No vendors were added in ' . $month->format('F Y') . '.' : 'No vendors have been added yet.' }}</td></tr>
             @endforelse
         </tbody>
     </table>

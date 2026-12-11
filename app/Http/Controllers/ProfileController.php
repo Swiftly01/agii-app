@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use App\Models\User;
+use App\Support\AddressRules;
 
 class ProfileController extends Controller
 {
@@ -41,7 +42,7 @@ class ProfileController extends Controller
             'state' => 'required|string|max:255',
             'local_government' => 'required|string|max:255',
             'city' => 'required|string|max:255',
-            'address' => 'nullable|string|max:500',
+            'address' => AddressRules::forUserType($user->user_type),
             'business_name' => 'nullable|string|max:255',
             'business_type' => 'nullable|string|max:255',
             'business_category' => 'nullable|string|max:255',

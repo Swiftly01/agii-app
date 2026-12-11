@@ -166,9 +166,9 @@
                                 </div>
                                 <div class="col-12">
                                     <div class="mb-3">
-                                        <label for="address" class="form-label">Full Address</label>
+                                        <label for="address" class="form-label required-field">Full Address</label>
                                         <textarea class="form-control @error('address') is-invalid @enderror" id="address" name="address" rows="2"
-                                            placeholder="Enter your complete address">{{ old('address', $user->address) }}</textarea>
+                                            placeholder="Enter your complete address" maxlength="255" @required(in_array($user->user_type, ['vendor', 'customer']))>{{ old('address', $user->address) }}</textarea>
                                         @error('address')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror

@@ -23,6 +23,7 @@ class VendorUpgradeService
             'vendor_status' => VendorStatus::Approved->value,
             'vendor_approved_at' => now(),
             'vendor_rejection_reason' => null,
+            'address' => $data['address'] ?? $user->address,
             'business_name' => $data['business_name'] ?? null,
             'business_type' => $data['business_type'],
             'business_category' => $data['business_category'] ?? null,

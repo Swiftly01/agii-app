@@ -26,6 +26,7 @@ use App\Services\Subscription\SettlementOutcome;
 use App\Services\Subscription\SubscriptionActivator;
 use App\Services\Subscription\SubscriptionCheckout;
 use App\Services\Subscription\SubscriptionPricing;
+use App\Support\AddressRules;
 use Illuminate\Validation\Rule;
 
 class MarketerController extends Controller
@@ -307,7 +308,7 @@ class MarketerController extends Controller
             'state' => 'required|string|max:255',
             'local_government' => 'required|string|max:255',
             'city' => 'required|string|max:255',
-            'address' => 'required|string|max:500',
+            'address' => AddressRules::required(),
         ]);
 
 

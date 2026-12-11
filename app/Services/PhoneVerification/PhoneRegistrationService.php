@@ -25,6 +25,7 @@ final class PhoneRegistrationService
             'phone' => $data['phone'],
             'password' => $data['password'],
             'user_type' => $userType,
+            'address' => $data['address'],
             'vendor_status' => $userType === 'vendor' ? VendorStatus::Approved->value : null,
             'vendor_approved_at' => $userType === 'vendor' ? now() : null,
             'referral_code' => $this->referralCodes->generate($data['first_name']),
