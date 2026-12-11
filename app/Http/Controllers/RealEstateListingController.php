@@ -43,7 +43,7 @@ final class RealEstateListingController extends Controller
         ]);
     }
 
-    public function update(UpdateRealEstateListingRequest $request, RealEstateListingService $listings): JsonResponse
+    public function update(UpdateRealEstateListingRequest $request, RealEstateListingService $listings)
     {
         $product = $listings->update(
             $request->schema(),
@@ -55,11 +55,7 @@ final class RealEstateListingController extends Controller
             $request->removedVideos(),
         );
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Listing updated! Changes will be reviewed by our team before going live.',
-            'redirect_url' => route('products.added', $product->id),
-        ]);
+        return \App\Support\ProductSaveResponse::make($request, $product, 'Listing updated! Changes will be reviewed before going live.');
     }
 
     public function store(StoreRealEstateListingRequest $request, RealEstateListingService $listings): JsonResponse

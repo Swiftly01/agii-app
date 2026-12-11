@@ -132,7 +132,7 @@
                         </dd>
 
                         <dt class="col-5">Commission rate</dt>
-                        <dd class="col-7">{{ rtrim(rtrim(number_format((float) $marketer->commission_rate, 2), '0'), '.') }}%</dd>
+                        <dd class="col-7">{{ rtrim(rtrim(number_format((float) config('marketer.commission_rate'), 2), '0'), '.') }}%</dd>
 
                         <dt class="col-5">Application note</dt>
                         <dd class="col-7 mb-0">{{ $marketer->application_note ?: 'None provided' }}</dd>

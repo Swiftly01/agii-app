@@ -54,7 +54,7 @@ class CheckoutController extends Controller
 
             // Calculate amount with VAT (convert to kobo for Paystack)
             $pricing = $plan->getPriceWithVat($request->billing_cycle, $request->months);
-            $amountInKobo = $pricing['total_kobo'];
+            $amountInKobo = (int) round($pricing['subtotal'] * 100);
 
             // Create pending subscription
             $subscription = VendorSubscription::create([
@@ -72,7 +72,7 @@ class CheckoutController extends Controller
 
             // Prepare Paystack payment data
             $paymentData = [
-                'amount' => $amountInKobo,
+                'amount' => $amountInKobo, // base amount, VAT and the Paystack fee are added at initialization
                 'email' => $user->email,
                 'reference' => $this->paystackService->generateReference(),
                 'currency' => 'NGN',

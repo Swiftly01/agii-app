@@ -15,13 +15,17 @@ final readonly class SubscriptionQuote
         public float $vatRate,
         public float $vatAmount,
         public float $total,
-        public bool $vatInclusive,
     ) {}
 
-    // What the buyer effectively pays for each month
+    // The price per month before VAT and the Paystack fee
     public function perMonth(): float
     {
-        return round($this->total / $this->months, 2);
+        return round($this->subtotal / $this->months, 2);
+    }
+
+    public function subtotalKobo(): int
+    {
+        return (int) round($this->subtotal * 100);
     }
 
     public function totalKobo(): int

@@ -9,17 +9,16 @@ return [
         1 => ['label' => '1 Month', 'discount' => 0],
         3 => ['label' => '3 Months', 'discount' => 5],
         6 => ['label' => '6 Months', 'discount' => 10],
-        12 => ['label' => '1 Year', 'discount' => 20],
+        12 => ['label' => '1 Year', 'discount' => 15],
     ],
 
-    // VAT rate in percent
-    'vat_rate' => (float) env('SUBSCRIPTION_VAT_RATE', 7.5),
-
-    // true takes VAT out of the price the buyer pays, false adds it on top
-    'vat_inclusive' => (bool) env('SUBSCRIPTION_VAT_INCLUSIVE', true),
+    // VAT comes from config/vat.php and the Paystack fee from config/payment_fee.php, both added on top of the price
 
     // Who must hold an active subscription to post: marketer_vendors, all_vendors or none, set SUBSCRIPTION_REQUIRED_FOR in .env
     'required_for' => env('SUBSCRIPTION_REQUIRED_FOR') ?: 'marketer_vendors',
+
+    // Days before expiry on which a renewal email is sent
+    'reminder_days' => [7, 3, 1],
 
     // true hides the products of covered vendors without an active subscription from buyers, false (default) keeps them visible, set SUBSCRIPTION_HIDE_UNSUBSCRIBED_PRODUCTS in .env
     'hide_unsubscribed_products' => (bool) env('SUBSCRIPTION_HIDE_UNSUBSCRIBED_PRODUCTS', false),

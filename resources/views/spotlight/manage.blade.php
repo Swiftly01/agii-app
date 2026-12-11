@@ -81,11 +81,14 @@
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h2 class="h6 fw-bold">{{ $isActive ? 'Add another month' : 'Go live in the hero' }}</h2>
+                    <div class="mb-3">
+                        @include('payments.partials.charge-breakdown', ['amount' => $monthlyPrice, 'label' => 'Hero spotlight (1 month)'])
+                    </div>
                     <form method="POST" action="{{ route('spotlight.checkout') }}" class="d-flex flex-column gap-2">
                         @csrf
                         <x-spotlight.product-select :products="$products" :selected="$spotlight?->product_id" />
                         <button type="submit" class="btn btn-success" @disabled(! $canPay)>
-                            <i class="bi bi-credit-card me-2"></i>Pay ₦{{ number_format($monthlyPrice) }} with Paystack
+                            <i class="bi bi-credit-card me-2"></i>Pay with Paystack
                         </button>
                     </form>
                 </div>

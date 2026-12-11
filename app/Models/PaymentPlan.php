@@ -103,7 +103,7 @@ class PaymentPlan extends Model
         return [
             'subtotal' => $subtotal,
             'vat_amount' => $vatAmount,
-            'vat_rate' => 7.5, // 7.5% VAT
+            'vat_rate' => (float) config('vat.rate'),
             'total' => $subtotal + $vatAmount,
             'total_kobo' => ($subtotal + $vatAmount) * 100,
         ];
@@ -111,8 +111,7 @@ class PaymentPlan extends Model
 
     public function calculateVat($amount)
     {
-        $vatRate = 7.5; // 7.5%
-        return ($amount * $vatRate) / 100;
+        return ($amount * (float) config('vat.rate')) / 100;
     }
 
     public function getMonthlyPriceWithVat()

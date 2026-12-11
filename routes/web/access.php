@@ -1,0 +1,62 @@
+<?php
+
+use App\Enums\AdminPermission as P;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\RoleMemberController;
+use App\Http\Controllers\AdminAnalyticsController;
+use App\Http\Controllers\AdminCustomerController;
+use App\Http\Controllers\AdminMarketerController;
+use App\Http\Controllers\AdminVendorController;
+use Illuminate\Support\Facades\Route;
+
+$can = fn (P $permission) => 'can:'.$permission->value;
+
+// Pages shared by admins and permitted staff, 'role' checks user_type
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,staff'])->group(function () use ($can) {
+    Route::get('/analytics', AdminAnalyticsController::class)->middleware($can(P::ViewAnalytics))->name('analytics');
+
+    Route::controller(AdminVendorController::class)->prefix('vendors')->name('vendors.')->group(function () use ($can) {
+        Route::middleware($can(P::ViewVendors))->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{id}', 'show')->name('show');
+        });
+        Route::middleware($can(P::ManageVendors))->group(function () {
+            Route::get('/{id}/edit', 'edit')->name('edit');
+            Route::put('/{id}', 'update')->name('update');
+            Route::post('/{id}/approve', 'approve')->name('approve');
+            Route::post('/{id}/reject', 'reject')->name('reject');
+        });
+    });
+
+    Route::controller(AdminMarketerController::class)->prefix('marketers')->name('marketers.')->group(function () use ($can) {
+        Route::middleware($can(P::ViewMarketers))->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/vendors/export-pdf', 'exportVendorsPdf')->name('vendors.export-pdf');
+            Route::get('/{marketer}', 'show')->name('show');
+            Route::get('/{marketer}/certificate', 'certificate')->name('certificate');
+            Route::get('/{marketer}/certificate/view', 'viewCertificate')->name('certificate.view');
+        });
+        Route::middleware($can(P::ManageMarketers))->group(function () {
+            Route::post('/{marketer}/approve', 'approve')->name('approve');
+            Route::post('/{marketer}/reject', 'reject')->name('reject');
+        });
+    });
+
+    Route::controller(AdminCustomerController::class)->prefix('customers')->name('customers.')->group(function () use ($can) {
+        Route::middleware($can(P::ViewCustomers))->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{id}', 'show')->name('show');
+        });
+        Route::middleware($can(P::ManageCustomers))->group(function () {
+            Route::get('/{id}/edit', 'edit')->name('edit');
+            Route::put('/{id}', 'update')->name('update');
+        });
+    });
+});
+
+// Role Management is for full admins only
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+    Route::resource('roles', RoleController::class)->except('show');
+    Route::post('/roles/{role}/members', [RoleMemberController::class, 'store'])->name('roles.members.store');
+    Route::delete('/roles/{role}/members/{user}', [RoleMemberController::class, 'destroy'])->name('roles.members.destroy');
+});

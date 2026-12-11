@@ -65,3 +65,7 @@ Artisan::command('users:dedupe-phones {--dry-run : Show what would change} {--de
         $this->info("Converted {$blank} blank phones to NULL.");
     }
 })->purpose('Remove duplicate phone numbers so a unique index can be added');
+
+
+// Daily renewal emails, delivered by the queue worker above
+Schedule::command('subscriptions:send-reminders')->dailyAt('08:00')->withoutOverlapping();

@@ -57,6 +57,12 @@ class EmploymentApplication extends Model
         'means_of_identification' => 'array',
     ];
 
+    // The staff profile created when this applicant was hired, if any
+    public function staffProfile()
+    {
+        return $this->hasOne(StaffProfile::class);
+    }
+
     // Accessor for full name
     public function getFullNameAttribute()
     {

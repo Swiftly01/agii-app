@@ -59,8 +59,8 @@ final class SubscriptionActivator implements PaystackChargeHandler
         $status = $transaction['status'] ?? null;
 
         if ($status === 'success') {
-            // Only the exact amount we asked for counts, Paystack's amount can include fees the buyer covered
-            $expected = (int) round($subscription->amount * 100);
+            // Only the exact base amount we asked for counts, the VAT and Paystack fee are stripped from Paystack's amount
+            $expected = (int) round($subscription->subtotal * 100);
             $paid = (int) ($transaction['requested_amount'] ?? $transaction['amount'] ?? 0);
 
             if ($expected !== $paid) {

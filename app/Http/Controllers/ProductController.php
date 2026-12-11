@@ -1232,12 +1232,7 @@ class ProductController extends Controller
                 $product->forceFill(['status' => 'pending'])->save();
             }
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Product updated successfully!',
-                'product' => $product,
-                'redirect_url' => route('products.added', $product->id)
-            ]);
+            return \App\Support\ProductSaveResponse::make($request, $product, 'Product updated successfully!');
         } catch (\Exception $e) {
             Log::error('Product update error: ' . $e->getMessage());
             return response()->json([

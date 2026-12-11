@@ -21,7 +21,7 @@ class VendorSubscription extends Model
         'amount', // Total amount including VAT
         'subtotal', // Amount before VAT
         'vat_amount', // VAT amount
-        'vat_rate', // VAT rate (default 7.5%)
+        'vat_rate', // VAT rate in percent, from config/vat.php
         'status',
         'starts_at',
         'expires_at',

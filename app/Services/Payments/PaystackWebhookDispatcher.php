@@ -20,6 +20,9 @@ final class PaystackWebhookDispatcher
             return;
         }
 
+        // Handlers compare against the amount before the processing fee
+        $event['data'] = app(ProcessingFee::class)->strip($event['data']);
+
         foreach ($this->handlers as $handler) {
             try {
                 $handler->activateFromWebhook($reference, $event['data']);

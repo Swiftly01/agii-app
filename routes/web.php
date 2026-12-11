@@ -2,13 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Helpers\Routes\RouteHelper;
-use Illuminate\Support\Facades\Mail;
 
 // routes/web.php
 
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Artisan;
 
 RouteHelper::includeRouteFiles(__DIR__ . '/web');
 
@@ -67,52 +65,4 @@ Route::middleware(['auth'])->group(function () {
 
 Route::get('/offline', function () {
     return view('offline');
-});
-
-// routes/web.php (temporary)
-Route::get('/clear-caches', function() {
-    Artisan::call('route:clear');
-    Artisan::call('config:clear');
-    Artisan::call('cache:clear');
-    Artisan::call('view:clear');
-
-    return 'Caches cleared!';
-});
-
-
-
-Route::get('/mail-config', function () {
-    dd(config('mail.default'), config('mail.mailers'));
-});
-
-
-
-
-
-Route::get('/test-mail', function () {
-
-    try {
-        dump('Mail test started');
-
-        Mail::send('emails.staff-welcome', [
-            'user'     => 'devkaz100@gmail.com',
-            'password' => 'Kazeem#24',
-            'full_name' => 'Test User',
-            'staff'    => (object) [
-                'first_name' => 'Test',
-                'last_name'  => 'User',
-                'full_name'  => 'Test User',
-            ],
-        ], function ($message) {
-            $message->to('devkaz100@gmail.com')
-                    ->subject('Mail Test Successful 🎉');
-        });
-
-        dump('Mail send executed');
-
-        return '✅ Mail sent (if no exception was thrown)';
-
-    } catch (\Throwable $e) {
-        dd('❌ Mail failed', $e->getMessage(), $e);
-    }
 });

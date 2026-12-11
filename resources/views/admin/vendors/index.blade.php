@@ -34,6 +34,14 @@
         </div>
         <button onclick="exportTableToCSV('table.csv')">Export CSV</button>
 
+        {{-- Monthly PDF report, admins only --}}
+        @if (auth()->user()->isAdmin())
+            <form method="GET" action="{{ route('admin.reports.vendors') }}" class="d-flex gap-2 px-3 py-2">
+                <input type="month" name="month" class="form-control w-auto" value="{{ now()->format('Y-m') }}" required>
+                <button class="btn btn-primary">Download PDF report</button>
+            </form>
+        @endif
+
         <!-- Filters -->
         <div class="card-body border-bottom">
             <form id="filterForm" method="GET" action="{{ route('admin.vendors.index') }}">

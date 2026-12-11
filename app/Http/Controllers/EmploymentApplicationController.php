@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use App\Models\StaffProfile;
+use App\Support\NigerianStates;
 
 class EmploymentApplicationController extends Controller
 {
@@ -21,14 +22,7 @@ class EmploymentApplicationController extends Controller
      */
     public function create()
     {
-        $states = [
-            'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 
-            'Benue', 'Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 
-            'Ekiti', 'Enugu', 'FCT', 'Gombe', 'Imo', 'Jigawa', 
-            'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara', 
-            'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 
-            'Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara'
-        ];
+        $states = NigerianStates::all();
 
         return view('employment.create', compact('states'));
     }

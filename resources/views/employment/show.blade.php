@@ -3,6 +3,7 @@
 
 @section('content')
 <div class="container-fluid px-4">
+    @include('employment.partials.flash')
    
 
 
@@ -23,6 +24,18 @@
             <p class="text-muted mb-0">View and manage application #{{ $application->application_reference }}</p>
         </div>
         <div class="d-flex gap-2">
+            <a href="{{ route('admin.employment.edit', $application) }}" class="btn btn-outline-primary">
+                <i class="fas fa-edit me-2"></i>Edit
+            </a>
+            {{-- Soft delete, a linked staff profile is not touched --}}
+                <form method="POST" action="{{ route('admin.employment.destroy', $application) }}"
+                      onsubmit="return confirm('{{ $staffProfile ? 'This applicant is already staff. The staff profile will be kept. Delete the application?' : 'Delete this application?' }}')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="fas fa-trash me-2"></i>Delete
+                    </button>
+                </form>
             <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
                 <i class="fas fa-print me-2"></i>Print
             </button>

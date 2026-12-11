@@ -45,7 +45,8 @@ class StaffProfile extends Model
 
     public function employmentApplication()
     {
-        return $this->belongsTo(EmploymentApplication::class);
+        // Staff keep access to their application after it is deleted
+        return $this->belongsTo(EmploymentApplication::class)->withTrashed();
     }
     
     // app/Models/StaffProfile.php

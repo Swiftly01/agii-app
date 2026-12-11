@@ -3,6 +3,7 @@
 
 @section('content')
 <div class="container-fluid px-4">
+    @include('employment.partials.flash')
     <div class="d-flex justify-content-between align-items-center py-4">
         <div>
             <h1 class="h2 mb-0">

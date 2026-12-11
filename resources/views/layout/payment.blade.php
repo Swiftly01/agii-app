@@ -472,7 +472,7 @@
                             <div class="plan-price yearly-price d-none">₦10,965</div>
                             <div class="plan-period monthly-price">per month</div>
                             <div class="plan-period yearly-price d-none">per year</div>
-                            <small class="text-muted">(7.5% VAT Inclusive)</small>
+                            <small class="text-muted">({{ rtrim(rtrim(number_format(config('vat.rate'), 2), '0'), '.') }}% VAT Inclusive)</small>
                         </div>
                         <ul class="plan-features">
                             <li><i class="bi bi-check-circle"></i> List up to 10 products</li>
@@ -498,7 +498,7 @@
                             <div class="plan-price yearly-price d-none">₦21,930</div>
                             <div class="plan-period monthly-price">per month</div>
                             <div class="plan-period yearly-price d-none">per year</div>
-                            <small class="text-muted">(7.5% VAT Inclusive)</small>
+                            <small class="text-muted">({{ rtrim(rtrim(number_format(config('vat.rate'), 2), '0'), '.') }}% VAT Inclusive)</small>
                         </div>
                         <ul class="plan-features">
                             <li><i class="bi bi-check-circle"></i> List up to 50 products</li>
@@ -523,7 +523,7 @@
                             <div class="plan-price yearly-price d-none">₦32,895</div>
                             <div class="plan-period monthly-price">per month</div>
                             <div class="plan-period yearly-price d-none">per year</div>
-                            <small class="text-muted">(7.5% VAT Inclusive)</small>
+                            <small class="text-muted">({{ rtrim(rtrim(number_format(config('vat.rate'), 2), '0'), '.') }}% VAT Inclusive)</small>
                         </div>
                         <ul class="plan-features">
                             <li><i class="bi bi-check-circle"></i> Unlimited Product listings</li>
@@ -551,7 +551,7 @@
                             <div class="plan-price yearly-price d-none">₦21,930</div>
                             <div class="plan-period monthly-price">per month</div>
                             <div class="plan-period yearly-price d-none">per year</div>
-                            <small class="text-muted">(7.5% VAT Inclusive)</small>
+                            <small class="text-muted">({{ rtrim(rtrim(number_format(config('vat.rate'), 2), '0'), '.') }}% VAT Inclusive)</small>
                         </div>
                         <ul class="plan-features">
                             <li><i class="bi bi-check-circle"></i> List up to 10 products</li>
@@ -577,7 +577,7 @@
                             <div class="plan-price yearly-price d-none">₦32,895</div>
                             <div class="plan-period monthly-price">per month</div>
                             <div class="plan-period yearly-price d-none">per year</div>
-                            <small class="text-muted">(7.5% VAT Inclusive)</small>
+                            <small class="text-muted">({{ rtrim(rtrim(number_format(config('vat.rate'), 2), '0'), '.') }}% VAT Inclusive)</small>
                         </div>
                         <ul class="plan-features">
                             <li><i class="bi bi-check-circle"></i> List up to 50 products</li>
@@ -602,7 +602,7 @@
                             <div class="plan-price yearly-price d-none">₦54,835</div>
                             <div class="plan-period monthly-price">per month</div>
                             <div class="plan-period yearly-price d-none">per year</div>
-                            <small class="text-muted">(7.5% VAT Inclusive)</small>
+                            <small class="text-muted">({{ rtrim(rtrim(number_format(config('vat.rate'), 2), '0'), '.') }}% VAT Inclusive)</small>
                         </div>
                         <ul class="plan-features">
                             <li><i class="bi bi-check-circle"></i> Unlimited Product listings</li>

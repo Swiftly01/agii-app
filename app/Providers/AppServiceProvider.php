@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Contracts\SmsGateway;
+use App\Enums\AdminPermission;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use App\Models\Product;
 use App\Models\VendorSubscription;
 use App\Observers\ProductObserver;
@@ -43,6 +46,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
+
+        // Full admins pass every admin permission, other policies are left untouched
+        Gate::before(fn (User $user, string $ability) => $user->isAdmin() && in_array($ability, AdminPermission::values(), true) ? true : null);
 
         Product::observe(ProductObserver::class);
 
