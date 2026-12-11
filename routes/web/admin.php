@@ -15,26 +15,12 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     // Admin Dashboard
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 
-    // App Analytics
-    Route::get('/analytics', AdminAnalyticsController::class)->name('admin.analytics');
+    // Analytics, vendor, marketer and customer pages live in access.php
 
     // Vendors Management
-    Route::get('/vendors', [AdminVendorController::class, 'index'])->name('admin.vendors.index');
-    Route::get('/vendors/{id}', [AdminVendorController::class, 'show'])->name('admin.vendors.show');
-    Route::get('/vendors/{id}/edit', [AdminVendorController::class, 'edit'])->name('admin.vendors.edit');
-    Route::put('/vendors/{id}', [AdminVendorController::class, 'update'])->name('admin.vendors.update');
     Route::delete('/vendors/{id}', [AdminVendorController::class, 'destroy'])->name('admin.vendors.destroy');
-    Route::post('/vendors/{id}/approve', [AdminVendorController::class, 'approve'])->name('admin.vendors.approve');
-    Route::post('/vendors/{id}/reject', [AdminVendorController::class, 'reject'])->name('admin.vendors.reject');
 
     // Marketers Management
-    Route::get('/marketers', [AdminMarketerController::class, 'index'])->name('admin.marketers.index');
-    Route::get('/marketers/vendors/export-pdf', [AdminMarketerController::class, 'exportVendorsPdf'])->name('admin.marketers.vendors.export-pdf');
-    Route::get('/marketers/{marketer}', [AdminMarketerController::class, 'show'])->name('admin.marketers.show');
-    Route::get('/marketers/{marketer}/certificate', [AdminMarketerController::class, 'certificate'])->name('admin.marketers.certificate');
-    Route::get('/marketers/{marketer}/certificate/view', [AdminMarketerController::class, 'viewCertificate'])->name('admin.marketers.certificate.view');
-    Route::post('/marketers/{marketer}/approve', [AdminMarketerController::class, 'approve'])->name('admin.marketers.approve');
-    Route::post('/marketers/{marketer}/reject', [AdminMarketerController::class, 'reject'])->name('admin.marketers.reject');
     Route::post('/marketers/{marketer}/subscription-exemption', [AdminMarketerController::class, 'updateSubscriptionExemption'])->name('admin.marketers.subscription-exemption');
 
     // Products Management
@@ -58,10 +44,6 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('admin.categories.destroy');
 
     // Customers Management
-    Route::get('/customers', [AdminCustomerController::class, 'index'])->name('admin.customers.index');
-    Route::get('/customers/{id}', [AdminCustomerController::class, 'show'])->name('admin.customers.show');
-    Route::get('/customers/{id}/edit', [AdminCustomerController::class, 'edit'])->name('admin.customers.edit');
-    Route::put('/customers/{id}', [AdminCustomerController::class, 'update'])->name('admin.customers.update');
     Route::delete('/customers/{id}', [AdminCustomerController::class, 'destroy'])->name('admin.customers.destroy');
 
     // Users Management

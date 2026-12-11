@@ -40,13 +40,11 @@ final class SubscriptionPricing
         $discountAmount = round($listPrice * $duration['discount'] / 100, 2);
         $payable = round($listPrice - $discountAmount, 2);
 
-        $vatRate = (float) config('subscription.vat_rate');
-        $vatInclusive = (bool) config('subscription.vat_inclusive');
+        // VAT is added on top of the discounted price, the Paystack fee is added at checkout
+        $vatRate = (float) config('vat.rate');
         $vatAmount = round($payable * $vatRate / 100, 2);
-
-        // Inclusive keeps the buyer's total at the discounted price, exclusive adds VAT on top of it
-        $subtotal = $vatInclusive ? round($payable - $vatAmount, 2) : $payable;
-        $total = $vatInclusive ? $payable : round($payable + $vatAmount, 2);
+        $subtotal = $payable;
+        $total = round($payable + $vatAmount, 2);
 
         return new SubscriptionQuote(
             months: $months,
@@ -58,7 +56,6 @@ final class SubscriptionPricing
             vatRate: $vatRate,
             vatAmount: $vatAmount,
             total: $total,
-            vatInclusive: $vatInclusive,
         );
     }
 }

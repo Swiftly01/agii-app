@@ -73,7 +73,7 @@ class BoostSubscriptionController extends Controller
         if (($event['event'] ?? null) === 'charge.success') {
             $this->boostPaymentService->activateFromWebhook(
                 $event['data']['reference'],
-                $event['data']
+                app(\App\Services\Payments\ProcessingFee::class)->strip($event['data'])
             );
         }
 

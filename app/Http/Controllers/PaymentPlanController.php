@@ -36,7 +36,7 @@ class PaymentPlanController extends Controller
             $subtotal = $basePrice * $months;
         }
 
-        $vatRate = 7.5; // Nigerian VAT rate
+        $vatRate = (float) config('vat.rate');
         $vatAmount = ($subtotal * $vatRate) / 100;
         $totalAmount = $subtotal + $vatAmount;
 

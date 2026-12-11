@@ -12,7 +12,7 @@
                 <div class="card-body text-center d-flex flex-column">
                     <h5 class="card-title">{{ $quote->label }}</h5>
 
-                    <h2 class="text-primary mb-0">₦{{ number_format($quote->total, 2) }}</h2>
+                    <h2 class="text-primary mb-0">₦{{ number_format($quote->subtotal, 2) }}</h2>
                     <p class="text-muted mb-2">₦{{ number_format($quote->perMonth(), 2) }} / month</p>
 
                     @if ($quote->discountPercent > 0)
@@ -25,7 +25,7 @@
                     @endif
 
                     <small class="text-muted mb-3">
-                        {{ $quote->vatInclusive ? 'Includes' : 'Plus' }} {{ $quote->vatRate }}% VAT (₦{{ number_format($quote->vatAmount, 2) }})
+                        Plus {{ $quote->vatRate }}% VAT and Paystack fee at checkout
                     </small>
 
                     <a href="{{ $checkoutUrl($quote) }}" class="btn btn-primary mt-auto">Continue to Checkout</a>

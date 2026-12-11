@@ -3,8 +3,7 @@
 
 @section('content')
     <!-- Banner Section -->
-    <!-- Banner Section -->
-    <section class="banner-section py-5" style="background: linear-gradient(135deg, #90c74b 0%, #74a534 100%);">
+    <section class="banner-section py-5" style="background: linear-gradient(135deg, #ff6600 0%, #e55a00 100%);">
         <div class="container-fluid">
             <div class="row align-items-center">
                 <div class="col-lg-6 text-white">
@@ -12,7 +11,7 @@
                     <p class="lead mb-4">Discover the best deals on thousands of products. From electronics to vehicles
                         and properties, find everything you need in one place.</p>
                     <div class="d-flex gap-3">
-                        <a href="#" class="btn btn-light btn-lg text-success fw-bold">Start Selling</a>
+                        <a href="/register" class="btn btn-light btn-lg fw-bold btn-brand-orange-text">Start Selling</a>
                     </div>
                 </div>
                 <div class="col-lg-6">
@@ -103,13 +102,16 @@
                                             <span class="text-muted">({{ $product->review_count }})</span>
                                         </div>
 
-                                        @if ($product->isService())
-<x-seller-contact :product="$product" />
-@else
-<span class="price">₦{{ number_format($product->price) }}</span>
-@endif
+                                        {{-- Fixed-height slot keeps price/contact rows aligned across cards --}}
+                                        <div class="product-pricing">
+                                            @if ($product->isService())
+                                                <x-seller-contact :product="$product" class="w-100" />
+                                            @else
+                                                <span class="price">₦{{ number_format($product->price) }}</span>
+                                            @endif
+                                        </div>
 
-                                        <div class="d-flex align-items-center justify-content-between mt-2">
+                                        <div class="product-footer d-flex align-items-center justify-content-between gap-2">
                                             <span class="location text-muted small">
                                                 <i class="bi bi-geo-alt"></i> {{ $product->location }}
                                             </span>
@@ -349,10 +351,36 @@
         }
 
         .product-item .price {
-            margin-bottom: 12px;
             font-size: 18px;
             font-weight: 700;
             color: #2e7d32;
+        }
+
+        /* Same-height slot for price or contact buttons */
+        .product-item .product-pricing {
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        /* Pin location and View Product to the card bottom */
+        .product-item .product-footer {
+            margin-top: auto;
+            padding-top: 8px;
+        }
+
+        .product-item .product-footer .btn {
+            white-space: nowrap;
+        }
+
+        /* Brand orange text for buttons on the orange banner */
+        .btn-brand-orange-text {
+            color: #ff6600;
+        }
+
+        .btn-brand-orange-text:hover {
+            color: #e55a00;
         }
 
         .location {

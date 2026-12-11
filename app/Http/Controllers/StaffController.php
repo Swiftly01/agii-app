@@ -259,7 +259,7 @@ class StaffController extends Controller
 
         $department = $this->departments->resolve($request->department, $request->other_department);
 
-        $application = EmploymentApplication::findOrFail(
+        $application = EmploymentApplication::withTrashed()->findOrFail(
             $request->employment_application_id
         );
 
@@ -358,7 +358,7 @@ class StaffController extends Controller
     public function editFromApplication($id)
     {
         // Fetch the application
-        $application = EmploymentApplication::findOrFail($id);
+        $application = EmploymentApplication::withTrashed()->findOrFail($id);
 
         // Fetch the staff profile linked to this application
         $staff = StaffProfile::with('user')

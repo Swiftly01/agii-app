@@ -26,6 +26,11 @@ class PaystackService
      */
     public function initializeTransaction(array $data)
     {
+        // Callers pass the base amount, VAT and the Paystack fee are added on top here
+        $fees = app(\App\Services\Payments\ProcessingFee::class);
+        $quote = $fees->quote((int) $data['amount']);
+        $data['amount'] += $quote['fee'] + $quote['vat'];
+
         try {
             $response = $this->client->post($this->baseUrl . '/transaction/initialize', [
                 'headers' => [
@@ -38,6 +43,8 @@ class PaystackService
             $result = json_decode($response->getBody(), true);
 
             if ($result['status'] === true) {
+                $fees->record($result['data']['reference'], $quote);
+
                 return [
                     'success' => true,
                     'authorization_url' => $result['data']['authorization_url'],
@@ -73,6 +80,10 @@ class PaystackService
             ]);
 
             $result = json_decode($response->getBody(), true);
+
+            if (! empty($result['data'])) {
+                $result['data'] = app(\App\Services\Payments\ProcessingFee::class)->strip($result['data']);
+            }
 
             return $result;
         } catch (\Exception $e) {

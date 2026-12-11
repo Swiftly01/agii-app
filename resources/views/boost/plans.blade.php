@@ -106,6 +106,10 @@
                     <span class="text-muted">/ month</span>
                 </div>
 
+                <div class="mb-4">
+                    @include('payments.partials.charge-breakdown', ['amount' => $monthlyPrice, 'label' => 'Boost subscription (1 month)'])
+                </div>
+
                 <ul class="list-unstyled feature-list mb-4">
                     <li><i class="bi bi-check-circle-fill"></i>Boost up to {{ config('boost.max_boosted_products') }} products at once</li>
                     <li><i class="bi bi-check-circle-fill"></i>Boosted products show first in listings</li>

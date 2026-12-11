@@ -33,6 +33,73 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
 
     <style>
+        /* Footer: white background, lemon green text, skyline as background */
+        :root {
+            --agii-orange: #ff6600;
+            --agii-green: #90c74b;
+        }
+
+        /* Skyline silhouette as the footer background (PNG used as a mask, so colour = --skyline-color) */
+        :root {
+            --skyline-color: #d5d9de; /* soft gray / white smoke. Darker: #d5d9de */
+        }
+
+        .agii-footer {
+            position: relative;
+            overflow: hidden;
+            margin-top: 0 !important;
+            background: #fff;
+            color: var(--agii-green);
+        }
+
+        .agii-footer::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-color: var(--skyline-color);
+            -webkit-mask: url('{{ asset('images/lagos-skyline.png') }}') center bottom / 100% auto no-repeat;
+            mask: url('{{ asset('images/lagos-skyline.png') }}') center bottom / 100% auto no-repeat;
+            pointer-events: none;
+        }
+
+        /* keep footer content above the skyline */
+        .agii-footer > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .agii-footer .footer-heading,
+        .agii-footer .widget-title {
+            color: var(--agii-green) !important;
+            font-weight: 700;
+        }
+
+        .agii-footer .footer-link,
+        .agii-footer .footer-text {
+            color: var(--agii-green) !important;
+        }
+
+        .agii-footer .footer-link:hover {
+            color: #74a534 !important;
+            text-decoration: underline;
+        }
+
+        .agii-footer .footer-divider {
+            border-color: rgba(144, 199, 75, .5) !important;
+        }
+
+        .agii-footer .footer-social {
+            display: inline-flex;
+            border: 1px solid var(--agii-green);
+            border-radius: 30%;
+            color: var(--agii-green);
+        }
+
+        .agii-footer .footer-social:hover {
+            background: var(--agii-green);
+            color: #fff;
+        }
+
         .logo {
             width: 200px;
             height: 100px;
@@ -413,7 +480,7 @@
 
         @yield('content')
 
-        <footer class="py-5" style="background: linear-gradient(135deg, #90c74b 0%, #90c74b 100%);" id="footer1">
+        <footer class="py-5 agii-footer" id="footer1">
             <div class="container">
                 <div class="row">
 
@@ -424,7 +491,7 @@
                                 <ul class="d-flex list-unstyled gap-2">
                                     <li>
                                         <a href="https://www.facebook.com/agiinigeria" target="_blank"
-                                            class="rounded-full bg-whit p-2" title="Facebook">
+                                            class="rounded-full footer-social p-2" title="Facebook">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                                 viewBox="0 0 24 24">
                                                 <path fill="currentColor"
@@ -434,7 +501,7 @@
                                     </li>
                                     <li>
                                         <a href="https://x.com/agiinigeria" target="_blank"
-                                            class="rounded-full bg-whit p-2" title="Twitter">
+                                            class="rounded-full footer-social p-2" title="Twitter">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                                 viewBox="0 0 24 24">
                                                 <path fill="currentColor"
@@ -444,7 +511,7 @@
                                     </li>
                                     <li>
                                         <a href="https://youtube.com/@agiinigeria" target="_blank"
-                                            class="rounded-full bg-whit p-2" title="YouTube">
+                                            class="rounded-full footer-social p-2" title="YouTube">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                                 viewBox="0 0 24 24">
                                                 <path fill="currentColor"
@@ -454,7 +521,7 @@
                                     </li>
                                     <li>
                                         <a href="https://www.instagram.com/agiinigeria" target="_blank"
-                                            class="rounded-full bg-whit p-2" title="Instagram">
+                                            class="rounded-full footer-social p-2" title="Instagram">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                                 viewBox="0 0 24 24">
                                                 <path fill="currentColor"
@@ -464,8 +531,8 @@
                                     </li>
                                     <li>
                                         <a href="https://www.tiktok.com/@agiinigeria" target="_blank"
-                                            class="rounded-full bg-whit p-2" title="TikTok">
-                                            <svg fill="#fff" viewBox="0 0 32 32" width="16" height="16"
+                                            class="rounded-full footer-social p-2" title="TikTok">
+                                            <svg fill="currentColor" viewBox="0 0 32 32" width="16" height="16"
                                                 xmlns="http://www.w3.org/2000/svg">
                                                 <path
                                                     d="M16.656 1.029c1.637-0.025 3.262-0.012 4.886-0.025 0.054 2.031 0.878 3.859 2.189 5.213l-0.002-0.002c1.411 1.271 3.247 2.095 5.271 2.235l0.028 0.002v5.036c-1.912-0.048-3.71-0.489-5.331-1.247l0.082 0.034c-0.784-0.377-1.447-0.764-2.077-1.196l0.052 0.034c-0.012 3.649 0.012 7.298-0.025 10.934-0.103 1.853-0.719 3.543-1.707 4.954l0.020-0.031c-1.652 2.366-4.328 3.919-7.371 4.011l-0.014 0c-0.123 0.006-0.268 0.009-0.414 0.009-1.73 0-3.347-0.482-4.725-1.319l0.040 0.023c-2.508-1.509-4.238-4.091-4.558-7.094l-0.004-0.041c-0.025-0.625-0.037-1.25-0.012-1.862 0.49-4.779 4.494-8.476 9.361-8.476 0.547 0 1.083 0.047 1.604 0.136l-0.056-0.008c0.025 1.849-0.050 3.699-0.050 5.548-0.423-0.153-0.911-0.242-1.42-0.242-1.868 0-3.457 1.194-4.045 2.861l-0.009 0.030c-0.133 0.427-0.21 0.918-0.21 1.426 0 0.206 0.013 0.41 0.037 0.61l-0.002-0.024c0.332 2.046 2.086 3.59 4.201 3.59 0.061 0 0.121-0.001 0.181-0.004l-0.009 0c1.463-0.044 2.733-0.831 3.451-1.994l0.010-0.018c0.267-0.372 0.45-0.822 0.511-1.311l0.001-0.014c0.125-2.237 0.075-4.461 0.087-6.698 0.012-5.036-0.012-10.060 0.025-15.083z">
@@ -480,27 +547,27 @@
 
                     <div class="col-md-3 col-sm-6">
                         <div class="footer-menu">
-                            <h5 class="widget-title text-black">Useful Links</h5>
+                            <h5 class="widget-title footer-heading">Useful Links</h5>
                             <ul class="menu-list list-unstyled">
-                                <li class="menu-item"><a href="/about" class="nav-link text-white">About Agii NG</a>
+                                <li class="menu-item"><a href="/about" class="nav-link footer-link">About Agii NG</a>
                                 </li>
-                                <li class="menu-item"><a href="/faq" class="nav-link text-white">FAQ</a></li>
+                                <li class="menu-item"><a href="/faq" class="nav-link footer-link">FAQ</a></li>
                                 <li class="menu-item"><a href="{{ route('register.affiliate') }}"
-                                        class="nav-link text-white">Join Our Team</a></li>
+                                        class="nav-link footer-link">Join Our Team</a></li>
                                 {{-- <li class="menu-item"><a href="https://agii.ng/become-login"
-                                        class="nav-link text-white">Log in Affiliate Account</a></li> --}}
+                                        class="nav-link footer-link">Log in Affiliate Account</a></li> --}}
                             </ul>
                         </div>
                     </div>
 
                     <div class="col-md-3 col-sm-6">
                         <div class="footer-menu">
-                            <h5 class="widget-title text-black">Customer Service</h5>
+                            <h5 class="widget-title footer-heading">Customer Service</h5>
                             <ul class="menu-list list-unstyled">
-                                <li class="menu-item"><a href="/contact" class="nav-link text-white">Contact us</a></li>
-                                <li class="menu-item"><a href="/terms-and-condition" class="nav-link text-white">Terms
+                                <li class="menu-item"><a href="/contact" class="nav-link footer-link">Contact us</a></li>
+                                <li class="menu-item"><a href="/terms-and-condition" class="nav-link footer-link">Terms
                                         and conditions</a></li>
-                                <li class="menu-item"><a href="/policy" class="nav-link text-white">Privacy Policy</a>
+                                <li class="menu-item"><a href="/policy" class="nav-link footer-link">Privacy Policy</a>
                                 </li>
                             </ul>
                         </div>
@@ -508,23 +575,23 @@
 
                     <div class="col-md-3 col-sm-6">
                         <div class="footer-menu">
-                            <h5 class="widget-title text-black">My Account</h5>
+                            <h5 class="widget-title footer-heading">My Account</h5>
                             <ul class="menu-list list-unstyled">
-                                <li class="menu-item"><a href="/login" class="nav-link text-white">Sign In</a></li>
+                                <li class="menu-item"><a href="/login" class="nav-link footer-link">Sign In</a></li>
                             </ul>
                         </div>
                     </div>
 
                 </div>
 
-                <div class="row mt-5 pt-4 border-top border-white-20">
+                <div class="row mt-5 pt-4 border-top footer-divider">
                     <div class="col-md-6">
-                        <p class="text-white mb-0">Copyright &copy; 2025 Agii NG. All Rights Reserved.</p>
+                        <p class="footer-text mb-0">Copyright &copy; 2025 Agii NG. All Rights Reserved.</p>
                     </div>
                     <div class="col-md-6 text-md-end">
                         <div class="d-flex gap-4 justify-content-md-end justify-content-start">
-                            <a href="/terms-and-condition" class="text-white text-decoration-none">Terms of Service</a>
-                            <a href="/policy" class="text-white text-decoration-none">Privacy Policy</a>
+                            <a href="/terms-and-condition" class="footer-link text-decoration-none">Terms of Service</a>
+                            <a href="/policy" class="footer-link text-decoration-none">Privacy Policy</a>
                         </div>
                     </div>
                 </div>

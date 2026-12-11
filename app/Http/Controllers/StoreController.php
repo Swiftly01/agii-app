@@ -122,6 +122,8 @@ class StoreController extends Controller
      */
     public function store(Request $request)
     {
+        // Same rule as the create form, so a direct POST cannot skip it
+        abort_unless(Auth::user()->canCreateStore() || Auth::user()->store, 403);
 
         // Check if user already has a store
         if (Auth::user()->store) {

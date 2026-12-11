@@ -172,7 +172,7 @@
                         </div>
 
                         <div class="d-flex justify-content-between mb-2">
-                            <span class="vat-rate-label">VAT ({{ $pricing['vat_rate'] ?? 7.5 }}%):</span>
+                            <span class="vat-rate-label">VAT ({{ $pricing['vat_rate'] ?? config('vat.rate') }}%):</span>
                             <strong class="vat-amount">₦{{ number_format($pricing['vat_amount'] ?? 0, 2) }}</strong>
                         </div>
 
@@ -189,7 +189,7 @@
                     <div class="alert alert-info mt-3">
                         <small>
                             <i class="bi bi-info-circle"></i>
-                            All prices include 7.5% Value Added Tax (VAT) as required by Nigerian law.
+                            The total above includes {{ rtrim(rtrim(number_format(config('vat.rate'), 2), '0'), '.') }}% Value Added Tax (VAT) as required by Nigerian law. The Paystack processing fee is added on the payment page.
                         </small>
                     </div>
 
@@ -266,7 +266,7 @@
                 durationDisplay.textContent = `${months} ${unit}${plural}`;
             }
 
-            function calculateVAT(subtotal, vatRate = 7.5) {
+            function calculateVAT(subtotal, vatRate = {{ (float) config('vat.rate') }}) {
                 const vatAmount = (subtotal * vatRate) / 100;
                 const total = subtotal + vatAmount;
 

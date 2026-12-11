@@ -36,6 +36,8 @@
             <span class="menu-text">My Tasks</span>
         </a>
         @endunless
+        @elseif (Auth::user()->isStaff())
+        @include('layout.components.access-menu')
         @else
         <a href="{{ route('admin.dashboard') }}" class="menu-item">
             <i class="fas fa-home menu-icon"></i>
@@ -98,6 +100,12 @@
         <a href="{{ route('admin.users.index') }}" class="menu-item">
             <i class="fas fa-box menu-icon"></i>
             <span class="menu-text">Assign Role </span>
+        </a>
+
+        <a href="{{ route('admin.roles.index') }}"
+            class="menu-item {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}">
+            <i class="fas fa-user-shield menu-icon"></i>
+            <span class="menu-text">Role Management</span>
         </a>
 
         <a href="{{ route('admin.products.pendinglist') }}" class="menu-item">

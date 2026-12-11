@@ -145,12 +145,12 @@
                                     </div>
 @endif
 
-                                    <div class="service-meta d-flex justify-content-between align-items-center mb-3">
+                                    <div class="service-meta d-flex justify-content-between align-items-center flex-nowrap gap-2 mb-3">
                                         <div class="location small text-muted">
                                             <i class="bi bi-geo-alt me-1"></i> {{ Str::limit($product->location ?? 'Nigeria', 15) }}
                                         </div>
                                         @if($product->negotiable)
-                                        <span class="negotiable-badge bg-success bg-opacity-10 text-success small px-2 py-1 rounded">
+                                        <span class="negotiable-badge bg-success bg-opacity-10 text-success small px-2 py-1 rounded text-nowrap">
                                             Negotiable
                                         </span>
                                         @endif
@@ -354,7 +354,7 @@
 
                                     <x-seller-contact :product="$service" class="mb-2" />
 
-                                    <div class="service-meta d-flex justify-content-between align-items-center mb-3">
+                                    <div class="service-meta d-flex justify-content-between align-items-center flex-nowrap gap-2 mb-3">
                                         <div class="location small text-muted">
                                             <i class="bi bi-geo-alt me-1"></i> {{ Str::limit($service->location, 15) }}
                                         </div>
@@ -745,12 +745,12 @@
                                             </div>
 @endif
 
-                                            <div class="product-meta d-flex justify-content-between align-items-center">
+                                            <div class="product-meta d-flex justify-content-between align-items-center flex-nowrap gap-2">
                                                 <div class="location small text-muted">
                                                     <i class="bi bi-geo-alt me-1"></i> {{ Str::limit($product->location, 12) }}
                                                 </div>
                                                 @if($product->negotiable)
-                                                <span class="negotiable-badge bg-success bg-opacity-10 text-success small px-2 py-1 rounded">
+                                                <span class="negotiable-badge bg-success bg-opacity-10 text-success small px-2 py-1 rounded text-nowrap">
                                                     Negotiable
                                                 </span>
                                                 @endif
@@ -826,10 +826,10 @@
     @guest
     <section class="start-selling-cta py-5">
         <div class="container-fluid">
-            <div class="bg-success bg-gradient rounded-4 p-4 p-md-5 text-center text-white">
+            <div class="rounded-4 p-4 p-md-5 text-center text-white" style="background: linear-gradient(135deg, #ff6600 0%, #e55a00 100%);">
                 <h3 class="fw-bold mb-2">Have something to sell?</h3>
                 <p class="mb-4">Join thousands of vendors reaching buyers across Nigeria on Agii — it only takes a minute to get started.</p>
-                <a href="/register" class="btn btn-light btn-lg text-success fw-bold px-4">Start Selling</a>
+                <a href="/register" class="btn btn-light btn-lg fw-bold px-4" style="color: #ff6600;">Start Selling</a>
             </div>
         </div>
     </section>

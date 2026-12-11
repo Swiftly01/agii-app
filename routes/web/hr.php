@@ -3,8 +3,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HrQueryController;
 
 
-// Admin/HR Routes
-Route::middleware(['auth'])->group(function () {
+// HR query management, admins only
+Route::middleware(['auth', 'admin'])->group(function () {
     Route::prefix('admin')->group(function () {
         Route::get('/hr-queries', [HrQueryController::class, 'index'])->name('admin.hr-queries.index');
         Route::post('/hr-queries', [HrQueryController::class, 'storeByHr'])->name('admin.hr-queries.store');
