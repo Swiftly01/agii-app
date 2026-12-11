@@ -7,6 +7,7 @@ use App\Models\VendorContact;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use App\Support\AddressRules;
 use Illuminate\Validation\Rule;
 
 class AdminCustomerController extends Controller
@@ -77,7 +78,7 @@ class AdminCustomerController extends Controller
             'phone' => ['nullable', 'string', 'max:30'],
             'state' => ['nullable', 'string', 'max:255'],
             'city' => ['nullable', 'string', 'max:255'],
-            'address' => ['nullable', 'string', 'max:500'],
+            'address' => AddressRules::required(),
         ]);
 
         $customer->update($validated);

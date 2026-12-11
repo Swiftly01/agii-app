@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\DashboardRedirector;
 use App\Services\Marketer\ReferrerResolver;
+use App\Support\AddressRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -60,7 +61,7 @@ class RegisterController extends Controller
             'user_type' => ['required'],
             'state' => ['required', 'string', 'max:255'],
             'local_government' => ['required', 'string', 'max:255'],
-            'address' => ['required', 'string', 'max:255'],
+            'address' => AddressRules::required(),
             'agree_terms' => ['required', 'accepted'],
         ];
 

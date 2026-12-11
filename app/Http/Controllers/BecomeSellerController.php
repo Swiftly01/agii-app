@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\VendorUpgradeService;
+use App\Support\AddressRules;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -33,6 +34,7 @@ class BecomeSellerController extends Controller
         }
 
         $validated = $request->validate([
+            'address' => $user->address ? ['nullable', 'string', 'max:' . AddressRules::MAX_LENGTH] : AddressRules::required(),
             'business_type' => ['required', 'string', 'max:255'],
             'business_name' => ['nullable', 'string', 'max:255'],
             'business_category' => ['nullable', 'string', 'max:255'],

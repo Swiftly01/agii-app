@@ -44,6 +44,14 @@
                     </div>
 
                     <div class="col-12">
+                        <label for="address" class="form-label fw-semibold">Address</label>
+                        <input type="text" id="address" name="address" value="{{ old('address') }}" placeholder="Street, area and city"
+                            autocomplete="street-address" maxlength="{{ \App\Support\AddressRules::MAX_LENGTH }}"
+                            class="form-control @error('address') is-invalid @enderror" required>
+                        @error('address')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-12">
                         <label for="user_type" class="form-label fw-semibold">I want to</label>
                         <select id="user_type" name="user_type" class="form-select @error('user_type') is-invalid @enderror" required>
                             @foreach (config('phone_verification.allowed_user_types') as $type)

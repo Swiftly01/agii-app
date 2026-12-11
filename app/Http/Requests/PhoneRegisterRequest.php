@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\AddressRules;
 use App\Support\PhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -31,6 +32,7 @@ final class PhoneRegisterRequest extends FormRequest
             'phone' => ['required', 'string', 'regex:/^\+[1-9]\d{7,14}$/', 'unique:users,phone'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'user_type' => ['required', Rule::in(config('phone_verification.allowed_user_types'))],
+            'address' => AddressRules::required(),
             'referral_code' => ['nullable', 'string', 'max:20'],
             'agree_terms' => ['accepted'],
         ];

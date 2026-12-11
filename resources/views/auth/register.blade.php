@@ -1360,7 +1360,7 @@
             function validateRegisterStep1() {
                 let isValid = true;
                 const fields = ['firstName', 'lastName', 'registerEmail', 'phone', 'registerPassword', 'confirmPassword',
-                    'state', 'local_government', 'city'
+                    'state', 'local_government', 'city', 'address'
                 ];
 
                 fields.forEach(fieldId => {
@@ -1370,7 +1370,7 @@
                     const errorId = `${fieldId}Error`;
                     const errorElement = document.getElementById(errorId);
 
-                    if (!field.value) {
+                    if (!field.value.trim()) {
                         showError(field, errorId,
                             `Please enter your ${fieldId.replace(/([A-Z])/g, ' $1').toLowerCase()}`);
                         isValid = false;

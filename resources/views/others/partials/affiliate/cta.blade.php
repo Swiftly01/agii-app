@@ -2,7 +2,7 @@
     <div class="container">
         <h2 class="title mb-3">Ready to Start Earning?</h2>
         <p class="text-muted mb-4">Signing up takes less than a minute — no fees, no inventory, just your link.</p>
-        <a href="{{ route('register.affiliate') }}" class="btn btn-success btn-lg px-5">
+        <a href="https://forms.gle/Y4RK16BHACutcPDA9" class="btn btn-success btn-lg px-5">
             Become an Affiliate
         </a>
     </div>

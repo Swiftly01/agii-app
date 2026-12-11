@@ -60,8 +60,8 @@
                 </div>
 
                 <div class="mb-4">
-                    <label class="form-label fw-semibold">Address</label>
-                    <textarea name="address" class="form-control" rows="2">{{ old('address', $customer->address) }}</textarea>
+                    <label class="form-label fw-semibold">Address <span class="text-danger">*</span></label>
+                    <textarea name="address" class="form-control @error('address') is-invalid @enderror" rows="2" maxlength="255" required>{{ old('address', $customer->address) }}</textarea>
                 </div>
 
                 <button type="submit" class="btn btn-primary">

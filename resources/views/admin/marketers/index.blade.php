@@ -33,9 +33,7 @@
             <div class="row align-items-center">
                 <div class="col-md-6 d-flex align-items-center gap-3">
                     <h6 class="card-title mb-0">All Marketers</h6>
-                    <a href="{{ route('admin.marketers.vendors.export-pdf') }}" class="btn btn-sm btn-danger">
-                        <i class="fas fa-file-pdf me-1"></i>Export Vendors PDF
-                    </a>
+                    @include('admin.marketers.partials.export-form', ['marketer' => null])
                     @if ($totals['pending'] > 0)
                         <a href="{{ route('admin.marketers.index', ['status' => 'pending']) }}"
                             class="badge bg-warning text-dark text-decoration-none">

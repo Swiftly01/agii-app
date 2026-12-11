@@ -8,7 +8,7 @@
                     you share your own unique referral link — and earn rewards every time someone you refer
                     joins and becomes active on Agii. No stock to hold, no products to sell, just your network.
                 </p>
-                <a href="{{ route('register.affiliate') }}" class="btn btn-success btn-lg mt-2">
+                <a href="https://forms.gle/Y4RK16BHACutcPDA9" class="btn btn-success btn-lg mt-2">
                     Become an Affiliate
                 </a>
             </div>
