@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureMarketerIsApproved;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserIsSuperAdmin;
 use App\Http\Middleware\EnsureTieredPlansEnabled;
 use App\Http\Middleware\EnsureVendorCanPost;
 use App\Http\Middleware\EnsureVendorIsApproved;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         'tiered.plans' => EnsureTieredPlansEnabled::class,
         'marketer.approved' => EnsureMarketerIsApproved::class,
         'admin' => EnsureUserIsAdmin::class,
+        'super-admin' => EnsureUserIsSuperAdmin::class,
         'role' => EnsureUserHasRole::class,
     ]);
 

@@ -1,6 +1,9 @@
 <?php
 
 use App\Enums\AdminPermission as P;
+use App\Http\Controllers\Admin\AccountPasswordController;
+use App\Http\Controllers\Admin\AdminAccountController;
+use App\Http\Controllers\Admin\AdminPasswordController;
 use App\Http\Controllers\Admin\MarketerVendorExportController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\RoleMemberController;
@@ -60,4 +63,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::resource('roles', RoleController::class)->except('show');
     Route::post('/roles/{role}/members', [RoleMemberController::class, 'store'])->name('roles.members.store');
     Route::delete('/roles/{role}/members/{user}', [RoleMemberController::class, 'destroy'])->name('roles.members.destroy');
+});
+
+// Creating admins, changing access and resetting passwords is for Super Admins only
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'super-admin'])->group(function () {
+    Route::resource('accounts', AdminAccountController::class)->except(['show', 'destroy'])->parameters(['accounts' => 'user']);
+    Route::get('/accounts/{user}/password', [AdminPasswordController::class, 'edit'])->name('accounts.password.edit');
+    Route::put('/accounts/{user}/password', [AdminPasswordController::class, 'update'])->name('accounts.password.update');
+});
+
+// Every admin and staff member can change their own password
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,staff'])->group(function () {
+    Route::get('/password', [AccountPasswordController::class, 'edit'])->name('password.edit');
+    Route::put('/password', [AccountPasswordController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
 });

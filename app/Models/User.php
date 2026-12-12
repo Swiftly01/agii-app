@@ -416,6 +416,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->user_type === 'staff';
     }
 
+    // A Super Admin is an admin who also holds the Super Admin role
+    public function isSuperAdmin(): bool
+    {
+        return $this->isAdmin() && $this->hasRole(\App\Services\Access\RoleService::SUPER_ADMIN);
+    }
+
     public function isAdmin()
     {
         return $this->user_type === 'admin';

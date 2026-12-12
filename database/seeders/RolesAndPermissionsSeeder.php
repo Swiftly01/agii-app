@@ -19,6 +19,8 @@ class RolesAndPermissionsSeeder extends Seeder
             Permission::findOrCreate($name, 'web');
         }
 
+        Role::findOrCreate(RoleService::SUPER_ADMIN, 'web');
+
         $role = Role::findOrCreate(RoleService::OPERATIONS_MANAGER, 'web');
 
         // Defaults apply on first run only, so later edits in the panel survive a reseed

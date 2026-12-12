@@ -14,7 +14,7 @@ class RoleController extends Controller
 
     public function index()
     {
-        return view('admin.roles.index', ['roles' => Role::withCount('users')->orderBy('name')->get()]);
+        return view('admin.roles.index', ['roles' => Role::withCount('users')->where('name', '!=', RoleService::SUPER_ADMIN)->orderBy('name')->get()]);
     }
 
     public function create()
@@ -24,6 +24,8 @@ class RoleController extends Controller
 
     public function edit(Role $role)
     {
+        abort_if($role->name === RoleService::SUPER_ADMIN, 403);
+
         return $this->form($role);
     }
 
