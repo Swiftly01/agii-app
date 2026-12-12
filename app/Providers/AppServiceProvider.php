@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Gate;
 use App\Models\Product;
 use App\Models\VendorSubscription;
 use App\Observers\ProductObserver;
+use App\Observers\UserObserver;
 use App\Observers\VendorSubscriptionObserver;
 use App\Services\Analytics\AdminAnalyticsService;
 use App\Services\Analytics\Metrics;
@@ -49,6 +50,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Full admins pass every admin permission, other policies are left untouched
         Gate::before(fn (User $user, string $ability) => $user->isAdmin() && in_array($ability, AdminPermission::values(), true) ? true : null);
+
+        // Blocks non Super Admins from changing admin accounts
+        User::observe(UserObserver::class);
 
         Product::observe(ProductObserver::class);
 

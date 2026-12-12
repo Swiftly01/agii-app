@@ -38,6 +38,11 @@
         @endunless
         @elseif (Auth::user()->isStaff())
         @include('layout.components.access-menu')
+        <a href="{{ route('admin.password.edit') }}" class="menu-item">
+            <i class="fas fa-key menu-icon"></i>
+            <span class="menu-text">Change Password</span>
+        </a>
+
         @else
         <a href="{{ route('admin.dashboard') }}" class="menu-item">
             <i class="fas fa-home menu-icon"></i>
@@ -107,6 +112,22 @@
             <i class="fas fa-user-shield menu-icon"></i>
             <span class="menu-text">Role Management</span>
         </a>
+
+        @if (auth()->user()?->isSuperAdmin())
+            <a href="{{ route('admin.accounts.index') }}"
+                class="menu-item {{ request()->routeIs('admin.accounts.*') ? 'active' : '' }}">
+                <i class="fas fa-users-cog menu-icon"></i>
+                <span class="menu-text">Admin Management</span>
+            </a>
+        @endif
+
+        @if (auth()->user()?->isAdmin())
+            <a href="{{ route('admin.password.edit') }}"
+                class="menu-item {{ request()->routeIs('admin.password.*') ? 'active' : '' }}">
+                <i class="fas fa-key menu-icon"></i>
+                <span class="menu-text">Change Password</span>
+            </a>
+        @endif
 
         <a href="{{ route('admin.products.pendinglist') }}" class="menu-item">
             <i class="fas fa-box menu-icon"></i>

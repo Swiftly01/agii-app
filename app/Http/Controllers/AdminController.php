@@ -488,7 +488,8 @@ class AdminController extends Controller
             'user_ids.*' => 'exists:users,id'
         ]);
 
-        User::whereIn('id', $request->user_ids)->delete();
+        // Deletes one by one so the UserObserver can protect admin accounts
+        DB::transaction(fn () => User::whereIn('id', $request->user_ids)->get()->each->delete());
 
         return response()->json([
             'success' => true,
@@ -557,27 +558,7 @@ class AdminController extends Controller
         }
 
         if ($user->user_type === 'staff') {
-            // The staff dashboard and attendance clock read the staff profile.
-            // Restore a soft-deleted profile (keeps attendance history) before creating a new one.
-            $profile = StaffProfile::withTrashed()->where('user_id', $user->id)->first();
-
-            if ($profile) {
-                if ($profile->trashed()) {
-                    $profile->restore();
-                }
-                $profile->update(['status' => 'active']);
-                return;
-            }
-
-            StaffProfile::create([
-                'user_id' => $user->id,
-                'staff_id' => 'STAFF' . date('Ym') . str_pad(StaffProfile::withTrashed()->count() + 1, 4, '0', STR_PAD_LEFT),
-                'department' => 'Unassigned',
-                'designation' => 'Staff',
-                'date_of_employment' => now(),
-                'employment_type' => 'probation',
-                'status' => 'active',
-            ]);
+            app(\App\Services\Staff\StaffProfileProvisioner::class)->ensureFor($user);
         }
     }
 
