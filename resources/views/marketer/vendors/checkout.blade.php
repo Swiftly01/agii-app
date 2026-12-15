@@ -2,6 +2,9 @@
 @extends('layout.layout')
 @section('title', 'Checkout - Marketer Dashboard')
 
+{{-- Same figures the breakdown shows and Paystack is charged, so the Pay button never differs from the total --}}
+@inject('processingFee', 'App\Services\Payments\ProcessingFee')
+@php($charge = $processingFee->breakdown($quote->subtotal))
 @section('content')
     <div class="container-fluid py-4">
         <div class="row justify-content-center">
@@ -84,7 +87,7 @@
                                     <i class="bi bi-arrow-left"></i> Change Length
                                 </a>
                                 <button type="submit" class="btn btn-primary btn-lg">
-                                    <i class="bi bi-lock"></i> Pay ₦{{ number_format($quote->total, 2) }}
+                                    <i class="bi bi-lock"></i> Pay ₦{{ number_format($charge['total'], 2) }}
                                 </button>
                             </div>
                         </form>

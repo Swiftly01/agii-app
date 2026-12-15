@@ -77,6 +77,13 @@
                 </div>
             @endif
 
+            @if (session('error'))
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
             @if ($products->count() > 0)
                 <div class="table-responsive">
                     <table class="table table-hover">
@@ -189,6 +196,16 @@
                                                 </form>
                                             @endif
 
+                                            @can('products.manage')
+                                                <form action="{{ route('products.destroy', $product->slug) }}" method="POST" class="d-inline"
+                                                    onsubmit="return confirm('Delete &quot;{{ e($product->title) }}&quot; permanently? This cannot be undone.');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Product">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            @endcan
                                         </div>
                                     </td>
                                 </tr>

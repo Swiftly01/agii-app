@@ -1118,7 +1118,7 @@ class ProductController extends Controller
     private function findManageable(string $slug): Product
     {
         return Product::where('slug', $slug)
-            ->when(! auth()->user()->isAdmin(), fn($query) => $query->where('user_id', Auth::id()))
+            ->when(! auth()->user()->can(\App\Enums\AdminPermission::ManageProducts->value), fn($query) => $query->where('user_id', Auth::id()))
             ->firstOrFail();
     }
 
@@ -1246,7 +1246,7 @@ class ProductController extends Controller
     {
         try {
             $product = Product::where('slug', $slug)
-                ->where('user_id', Auth::id())
+                ->when(! Auth::user()->can(\App\Enums\AdminPermission::ManageProducts->value), fn ($query) => $query->where('user_id', Auth::id()))
                 ->firstOrFail();
 
             // Delete associated images

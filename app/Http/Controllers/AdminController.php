@@ -31,8 +31,14 @@ class AdminController extends Controller
      */
     public function index()
     {
-        // dd('Admin Controller');
-        return view('admin.index');
+        // There is no separate admin login page: admin.index is the dashboard
+        // view and needs $stats. Send people to the real login, or on to
+        // wherever they belong if they are already signed in.
+        if (Auth::check()) {
+            return app(\App\Services\DashboardRedirector::class)->redirect(Auth::user());
+        }
+
+        return redirect()->route('login');
     }
 
     /**

@@ -217,7 +217,7 @@ class Product extends Model implements Chatable
     // Owners can manage their own products, admins can manage any
     public function scopeManageableBy($query, User $user)
     {
-        return $user->isAdmin() ? $query : $query->where('user_id', $user->id);
+        return $user->can(\App\Enums\AdminPermission::ManageProducts->value) ? $query : $query->where('user_id', $user->id);
     }
 
     // Services show seller contact buttons instead of a price

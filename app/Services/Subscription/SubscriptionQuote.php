@@ -17,7 +17,7 @@ final readonly class SubscriptionQuote
         public float $total,
     ) {}
 
-    // The price per month before VAT and the Paystack fee
+    // The price per month before VAT
     public function perMonth(): float
     {
         return round($this->subtotal / $this->months, 2);

@@ -26,10 +26,10 @@ class PaystackService
      */
     public function initializeTransaction(array $data)
     {
-        // Callers pass the base amount, VAT and the Paystack fee are added on top here
+        // Callers pass the base amount, VAT is added on top here
         $fees = app(\App\Services\Payments\ProcessingFee::class);
         $quote = $fees->quote((int) $data['amount']);
-        $data['amount'] += $quote['fee'] + $quote['vat'];
+        $data['amount'] += $quote['vat'];
 
         try {
             $response = $this->client->post($this->baseUrl . '/transaction/initialize', [

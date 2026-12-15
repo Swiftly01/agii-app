@@ -12,7 +12,7 @@ return [
         12 => ['label' => '1 Year', 'discount' => 15],
     ],
 
-    // VAT comes from config/vat.php and the Paystack fee from config/payment_fee.php, both added on top of the price
+    // VAT comes from config/vat.php and is added on top of the price
 
     // Who must hold an active subscription to post: marketer_vendors, all_vendors or none, set SUBSCRIPTION_REQUIRED_FOR in .env
     'required_for' => env('SUBSCRIPTION_REQUIRED_FOR') ?: 'marketer_vendors',

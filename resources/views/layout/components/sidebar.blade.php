@@ -38,10 +38,6 @@
         @endunless
         @elseif (Auth::user()->isStaff())
         @include('layout.components.access-menu')
-        <a href="{{ route('admin.password.edit') }}" class="menu-item">
-            <i class="fas fa-key menu-icon"></i>
-            <span class="menu-text">Change Password</span>
-        </a>
 
         @else
         <a href="{{ route('admin.dashboard') }}" class="menu-item">
@@ -157,7 +153,7 @@
         @endif
 
 
-        @unless ($awaitingApproval)
+        @unless ($awaitingApproval || Auth::user()->isStaff())
         <a href="{{ url('https://agii.ng:2096/cpsess5708345621/3rdparty/roundcube/?_task=mail&_mbox=INBOX') }}"
             class="menu-item">
             <i class="fas fa-lock menu-icon"></i>

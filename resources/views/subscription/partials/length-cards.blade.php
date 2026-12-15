@@ -25,7 +25,7 @@
                     @endif
 
                     <small class="text-muted mb-3">
-                        Plus {{ $quote->vatRate }}% VAT and Paystack fee at checkout
+                        Plus {{ $quote->vatRate }}% VAT at checkout
                     </small>
 
                     <a href="{{ $checkoutUrl($quote) }}" class="btn btn-primary mt-auto">Continue to Checkout</a>
