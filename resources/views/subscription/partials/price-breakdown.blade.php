@@ -1,6 +1,6 @@
-{{-- Plan price, discount, VAT, Paystack fee and total for one subscription quote --}}
+{{-- Plan price, discount, VAT and total for one subscription quote --}}
 @inject('processingFee', 'App\Services\Payments\ProcessingFee')
-@php($charge = $processingFee->breakdown($quote->subtotal))
+@php($charge ??= $processingFee->breakdown($quote->subtotal))
 <table class="table table-bordered">
     <tr>
         <td>Plan price ({{ $quote->months }} × ₦{{ number_format($plan->monthly_price, 2) }})</td>
@@ -15,10 +15,6 @@
     <tr>
         <td>VAT ({{ rtrim(rtrim(number_format($charge['vat_rate'], 2), '0'), '.') }}%)</td>
         <td class="text-end">₦{{ number_format($charge['vat'], 2) }}</td>
-    </tr>
-    <tr>
-        <td>Paystack processing fee</td>
-        <td class="text-end">₦{{ number_format($charge['fee'], 2) }}</td>
     </tr>
     <tr class="table-primary">
         <td><strong>Total to pay</strong></td>

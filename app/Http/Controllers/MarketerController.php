@@ -572,10 +572,16 @@ private function generateUniqueSlug($title)
             $user = Auth::user();
             $isReferrer = (int) $product->user?->referred_by === (int) $user->id;
 
-            if (! $user->isAdmin() && ! $isReferrer) {
+            $canManageAny = $user->can(\App\Enums\AdminPermission::ManageProducts->value);
+
+            if (! $canManageAny && ! $isReferrer) {
+                if (! $request->expectsJson()) {
+                    return redirect()->back()->with('error', 'You are not allowed to edit this product.');
+                }
+
                 return response()->json([
                     'success' => false,
-                    'message' => 'Unauthorized action'
+                    'message' => 'You are not allowed to edit this product.'
                 ], 403);
             }
             $validated = $request->validate([
@@ -653,8 +659,13 @@ private function generateUniqueSlug($title)
             ]);
 
             // A marketer edit on a live listing goes back to admin review, same as when a vendor edits their own listing
-            if (! $user->isAdmin() && $product->status === 'active') {
+            if (! $canManageAny && $product->status === 'active') {
                 $product->forceFill(['status' => 'pending'])->save();
+            }
+
+            // The edit page submits by script and reads JSON, a plain form post gets a flash message
+            if (! $request->expectsJson()) {
+                return redirect()->back()->with('success', 'Product updated successfully!');
             }
 
             return response()->json([
@@ -662,12 +673,20 @@ private function generateUniqueSlug($title)
                 'message' => 'Product updated successfully!'
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
+            if (! $request->expectsJson()) {
+                return redirect()->back()->withErrors($e->errors())->withInput();
+            }
+
             return response()->json([
                 'success' => false,
                 'message' => 'Validation failed',
                 'errors' => $e->errors()
             ], 422);
         } catch (\Exception $e) {
+            if (! $request->expectsJson()) {
+                return redirect()->back()->with('error', 'Failed to update product: ' . $e->getMessage())->withInput();
+            }
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update product: ' . $e->getMessage()
@@ -712,7 +731,7 @@ private function generateUniqueSlug($title)
     // Product approval belongs to admins only, marketers cannot approve products of the vendors they referred
     public function approve(Product $product)
     {
-        abort_unless(Auth::user()?->isAdmin(), 403, 'Admin access required.');
+        abort_unless(Auth::user()?->can(\App\Enums\AdminPermission::ApproveProducts->value), 403, 'You do not have permission to review products.');
 
         app(\App\Services\ProductApprovalService::class)->approve($product, Auth::user());
 
@@ -724,7 +743,7 @@ private function generateUniqueSlug($title)
 
     public function disapprove(Product $product)
     {
-        abort_unless(Auth::user()?->isAdmin(), 403, 'Admin access required.');
+        abort_unless(Auth::user()?->can(\App\Enums\AdminPermission::ApproveProducts->value), 403, 'You do not have permission to review products.');
 
         app(\App\Services\ProductApprovalService::class)->reject($product, Auth::user(), 'Disapproved by admin.');
 

@@ -20,7 +20,7 @@ final class PaystackWebhookDispatcher
             return;
         }
 
-        // Handlers compare against the amount before the processing fee
+        // Handlers compare against the amount before VAT
         $event['data'] = app(ProcessingFee::class)->strip($event['data']);
 
         foreach ($this->handlers as $handler) {

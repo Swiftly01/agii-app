@@ -60,7 +60,7 @@ final class SubscriptionCheckout
                 ]);
 
                 $result = $this->paystack->initializeTransaction([
-                    'amount' => $quote->subtotalKobo(), // base amount, VAT and the Paystack fee are added at initialization
+                    'amount' => $quote->subtotalKobo(), // base amount, VAT is added at initialization
                     'email' => $payerEmail,
                     'reference' => $this->paystack->generateReference(),
                     'currency' => 'NGN',

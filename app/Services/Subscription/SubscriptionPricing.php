@@ -40,7 +40,7 @@ final class SubscriptionPricing
         $discountAmount = round($listPrice * $duration['discount'] / 100, 2);
         $payable = round($listPrice - $discountAmount, 2);
 
-        // VAT is added on top of the discounted price, the Paystack fee is added at checkout
+        // VAT is added on top of the discounted price
         $vatRate = (float) config('vat.rate');
         $vatAmount = round($payable * $vatRate / 100, 2);
         $subtotal = $payable;

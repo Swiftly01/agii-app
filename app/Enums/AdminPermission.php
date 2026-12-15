@@ -14,6 +14,13 @@ enum AdminPermission: string
     case ManageMarketers = 'marketers.manage';
     case ViewCustomers = 'customers.view';
     case ManageCustomers = 'customers.manage';
+    case ViewCategories = 'categories.view';
+    case ManageCategories = 'categories.manage';
+    // Pending and all adverts
+    case ViewProducts = 'products.view';
+    case ApproveProducts = 'products.approve';
+    // Edit and delete any advert, plus feature toggle
+    case ManageProducts = 'products.manage';
 
     // Readable name for the role form
     public function label(): string
@@ -36,6 +43,8 @@ enum AdminPermission: string
             'admin.vendors.index' => self::ViewVendors,
             'admin.marketers.index' => self::ViewMarketers,
             'admin.customers.index' => self::ViewCustomers,
+            'admin.products.pendinglist' => self::ViewProducts,
+            'admin.categories.index' => self::ViewCategories,
         ];
 
         foreach ($pages as $route => $permission) {

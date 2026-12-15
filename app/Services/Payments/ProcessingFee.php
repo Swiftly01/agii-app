@@ -4,39 +4,18 @@ namespace App\Services\Payments;
 
 use Illuminate\Support\Facades\DB;
 
-// The one place VAT and the Paystack fee are added to and removed from a charge
-// Every payment is: base amount + VAT + Paystack fee = total the customer pays
+// The one place VAT is added to and removed from a charge
+// Every payment is: base amount + VAT = total the customer pays, the Paystack fee is not passed on
 class ProcessingFee
 {
-    // Fee and VAT in kobo for a base amount in kobo
+    // VAT in kobo for a base amount in kobo
     public function quote(int $amount): array
     {
         if ($amount <= 0) {
-            return ['fee' => 0, 'vat' => 0];
+            return ['vat' => 0];
         }
 
-        $vat = (int) round($amount * config('vat.rate') / 100);
-
-        return ['fee' => $this->fee($amount + $vat), 'vat' => $vat];
-    }
-
-    // Paystack takes its fee out of the whole charge, so the fee is grossed up until what is left covers $net
-    // Fee is rate% of the charge plus the flat part, the flat part is waived on charges under the threshold, and the fee is capped
-    private function fee(int $net): int
-    {
-        $rate = config('payment_fee.rate') / 100;
-        $flat = config('payment_fee.flat') * 100;
-        $cap = config('payment_fee.cap') * 100;
-        $waivedBelow = config('payment_fee.flat_waived_below') * 100;
-
-        $charge = $net / (1 - $rate);
-
-        if ($charge >= $waivedBelow) {
-            $charge = ($net + $flat) / (1 - $rate);
-        }
-
-        // Rounded up so Paystack never takes more than the customer covered
-        return (int) min(ceil($charge) - $net, $cap);
+        return ['vat' => (int) round($amount * config('vat.rate') / 100)];
     }
 
     // What the customer sees for a base amount in naira, the same figures initializeTransaction() will charge
@@ -49,25 +28,24 @@ class ProcessingFee
             'base' => $naira,
             'vat' => $quote['vat'] / 100,
             'vat_rate' => (float) config('vat.rate'),
-            'fee' => $quote['fee'] / 100,
-            'total' => ($base + $quote['fee'] + $quote['vat']) / 100,
+            'total' => ($base + $quote['vat']) / 100,
         ];
     }
 
-    // Saved so VAT can be reported and the extras removed again at verification
+    // Saved so VAT can be reported and removed again at verification
     public function record(string $reference, array $quote): void
     {
-        if ($quote['fee'] > 0 || $quote['vat'] > 0) {
+        if ($quote['vat'] > 0) {
             DB::table('payment_fees')->insert([
                 'reference' => $reference,
-                'fee_kobo' => $quote['fee'],
+                'fee_kobo' => 0, // kept for the existing column and for older rows that did carry a fee
                 'vat_kobo' => $quote['vat'],
                 'created_at' => now(),
             ]);
         }
     }
 
-    // Gives payment handlers the base amount they asked for
+    // Gives payment handlers the base amount they asked for, older rows with a fee are still handled
     public function strip(array $transaction): array
     {
         $row = DB::table('payment_fees')->where('reference', $transaction['reference'] ?? '')->first();

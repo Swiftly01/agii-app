@@ -8,6 +8,9 @@ use App\Http\Controllers\Admin\MarketerVendorExportController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\RoleMemberController;
 use App\Http\Controllers\AdminAnalyticsController;
+use App\Http\Controllers\AdminCategoryController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\AdminCustomerController;
 use App\Http\Controllers\AdminMarketerController;
 use App\Http\Controllers\AdminVendorController;
@@ -56,6 +59,31 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,staff'])
             Route::put('/{id}', 'update')->name('update');
         });
     });
+
+    Route::controller(AdminController::class)->prefix('products')->name('products.')->group(function () use ($can) {
+        Route::middleware($can(P::ViewProducts))->group(function () {
+            Route::get('/', 'productsForApproval')->name('index');
+            Route::get('/pending', 'productsForApproval')->name('pending');
+        });
+        Route::middleware($can(P::ApproveProducts))->group(function () {
+            Route::post('/bulk-approve', 'bulkApproveProducts')->name('bulk-approve');
+            Route::post('/{id}/approve', 'approveProduct')->name('approve');
+        });
+        Route::post('/{id}/toggle-featured', 'toggleFeatured')->middleware($can(P::ManageProducts))->name('toggle-featured');
+        Route::get('/{slug}/edit', [ProductController::class, 'edit'])->middleware($can(P::ManageProducts))->name('edit');
+    });
+    Route::get('/getpendingproduct', [AdminController::class, 'getPendingProducts'])->middleware($can(P::ViewProducts))->name('products.pendinglist');
+
+    Route::controller(AdminCategoryController::class)->prefix('categories')->name('categories.')->group(function () use ($can) {
+        Route::get('/', 'index')->middleware($can(P::ViewCategories))->name('index');
+        Route::middleware($can(P::ManageCategories))->group(function () {
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{category}/edit', 'edit')->name('edit');
+            Route::put('/{category}', 'update')->name('update');
+            Route::delete('/{category}', 'destroy')->name('destroy');
+        });
+    });
 });
 
 // Role Management is for full admins only
@@ -72,8 +100,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'super-admin'])->gro
     Route::put('/accounts/{user}/password', [AdminPasswordController::class, 'update'])->name('accounts.password.update');
 });
 
-// Every admin and staff member can change their own password
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,staff'])->group(function () {
+// Only admins change their password here, role based staff (e.g. Operations Manager) cannot
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/password', [AccountPasswordController::class, 'edit'])->name('password.edit');
     Route::put('/password', [AccountPasswordController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
 });

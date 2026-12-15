@@ -4,6 +4,14 @@
 @section('page-title', 'Vendor Details')
 
 @section('content')
+@foreach (['success' => 'success', 'error' => 'danger'] as $key => $type)
+    @if (session($key))
+        <div class="alert alert-{{ $type }} alert-dismissible fade show" role="alert">
+            {{ session($key) }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+@endforeach
 <div class="row">
     <!-- Vendor Info -->
     <div class="col-lg-4 mb-4">
@@ -288,6 +296,16 @@
                                             class="btn btn-sm btn-outline-info" title="Edit Product">
                                             <i class="fas fa-edit"></i>
                                         </a>
+                                        @can('products.manage')
+                                            <form action="{{ route('products.destroy', $product->slug) }}" method="POST" class="d-inline"
+                                                onsubmit="return confirm('Delete &quot;{{ e($product->title) }}&quot; permanently? This cannot be undone.');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Product">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>

@@ -72,7 +72,7 @@ class CheckoutController extends Controller
 
             // Prepare Paystack payment data
             $paymentData = [
-                'amount' => $amountInKobo, // base amount, VAT and the Paystack fee are added at initialization
+                'amount' => $amountInKobo, // base amount, VAT is added at initialization
                 'email' => $user->email,
                 'reference' => $this->paystackService->generateReference(),
                 'currency' => 'NGN',

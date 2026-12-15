@@ -10,7 +10,7 @@ class ProductSaveResponse
 {
     public static function make(Request $request, Product $product, string $message)
     {
-        $url = $request->user()->isAdmin()
+        $url = $request->user()->can(\App\Enums\AdminPermission::ManageProducts->value)
             ? route('admin.products.index')
             : route('products.added', $product->id);
 

@@ -189,7 +189,7 @@
                     <div class="alert alert-info mt-3">
                         <small>
                             <i class="bi bi-info-circle"></i>
-                            The total above includes {{ rtrim(rtrim(number_format(config('vat.rate'), 2), '0'), '.') }}% Value Added Tax (VAT) as required by Nigerian law. The Paystack processing fee is added on the payment page.
+                            The total above includes {{ rtrim(rtrim(number_format(config('vat.rate'), 2), '0'), '.') }}% Value Added Tax (VAT) as required by Nigerian law.
                         </small>
                     </div>
 

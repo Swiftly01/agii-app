@@ -1,4 +1,4 @@
-{{-- What will be charged on Paystack for a base amount: base + VAT + Paystack fee = total --}}
+{{-- What will be charged on Paystack for a base amount: base + VAT = total --}}
 {{-- Expects $amount in naira, $label for the first line --}}
 @inject('processingFee', 'App\Services\Payments\ProcessingFee')
 @php
@@ -14,10 +14,6 @@
     <tr>
         <td>VAT ({{ $rate }}%)</td>
         <td class="text-end">₦{{ number_format($charge['vat'], 2) }}</td>
-    </tr>
-    <tr>
-        <td>Paystack processing fee</td>
-        <td class="text-end">₦{{ number_format($charge['fee'], 2) }}</td>
     </tr>
     <tr class="fw-bold">
         <td>Total to pay</td>

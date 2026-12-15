@@ -26,7 +26,14 @@ class EnsureUserIsAdmin
             abort(403, 'Admin access required.');
         }
 
-        return redirect()->route('admin.login')
+        // Signed in but not an admin (e.g. staff with a role): send them to
+        // their own landing page instead of bouncing through the login route.
+        if (Auth::check()) {
+            return app(\App\Services\DashboardRedirector::class)->redirect(Auth::user())
+                ->with('error', 'That page is for admin accounts only.');
+        }
+
+        return redirect()->route('login')
             ->with('error', 'Please sign in with an admin account.');
     }
 }

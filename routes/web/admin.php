@@ -23,25 +23,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     // Marketers Management
     Route::post('/marketers/{marketer}/subscription-exemption', [AdminMarketerController::class, 'updateSubscriptionExemption'])->name('admin.marketers.subscription-exemption');
 
-    // Products Management
-    Route::get('/products', [AdminController::class, 'productsForApproval'])->name('admin.products.index');
-    Route::get('/products/pending', [AdminController::class, 'productsForApproval'])->name('admin.products.pending');
-    Route::post('/products/{id}/approve', [AdminController::class, 'approveProduct'])->name('admin.products.approve');
-    Route::post('/products/{id}/toggle-featured', [AdminController::class, 'toggleFeatured'])->name('admin.products.toggle-featured');
-    Route::post('/products/bulk-approve', [AdminController::class, 'bulkApproveProducts'])->name('admin.products.bulk-approve');
-
-    Route::get('/getpendingproduct', [AdminController::class, 'getPendingProducts'])->name('admin.products.pendinglist');
-
-    // Route::get('/products/create', [ProductController::class, 'create'])->name('admin.products.create');
-     Route::get('/products/{slug}/edit', [ProductController::class, 'edit'])->name('admin.products.edit');
-
-    // Categories Management
-    Route::get('/categories', [AdminCategoryController::class, 'index'])->name('admin.categories.index');
-    Route::get('/categories/create', [AdminCategoryController::class, 'create'])->name('admin.categories.create');
-    Route::post('/categories', [AdminCategoryController::class, 'store'])->name('admin.categories.store');
-    Route::get('/categories/{category}/edit', [AdminCategoryController::class, 'edit'])->name('admin.categories.edit');
-    Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('admin.categories.update');
-    Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('admin.categories.destroy');
+    // Products and categories live in access.php (permission based)
 
     // Customers Management
     Route::delete('/customers/{id}', [AdminCustomerController::class, 'destroy'])->name('admin.customers.destroy');
