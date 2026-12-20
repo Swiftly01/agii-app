@@ -2,6 +2,7 @@
 
 // routes/web.php
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Marketer\BankAccountController;
 use App\Http\Controllers\MarketerController;
 
 Route::middleware(['auth'])->group(function () {
@@ -36,6 +37,11 @@ Route::middleware(['auth'])->group(function () {
         // Product show and update routes (using your preferred structure)
         Route::get('/show-product/{product}', [MarketerController::class, 'showProduct'])->name('marketer.products.show');
         Route::put('/update-product/{product}', [MarketerController::class, 'updateProduct'])->name('marketer.products.update');
+
+        // Payout bank account, verified with Paystack
+        Route::get('/bank-account', [BankAccountController::class, 'edit'])->name('marketer.bank-account.edit');
+        Route::post('/bank-account/resolve', [BankAccountController::class, 'resolve'])->middleware('throttle:10,1')->name('marketer.bank-account.resolve');
+        Route::put('/bank-account', [BankAccountController::class, 'update'])->middleware('throttle:10,1')->name('marketer.bank-account.update');
 
         // Withdrawal route
         Route::post('/withdraw', [MarketerController::class, 'requestWithdrawal'])->name('marketer.withdraw.request');

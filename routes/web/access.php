@@ -4,7 +4,11 @@ use App\Enums\AdminPermission as P;
 use App\Http\Controllers\Admin\AccountPasswordController;
 use App\Http\Controllers\Admin\AdminAccountController;
 use App\Http\Controllers\Admin\AdminPasswordController;
+use App\Http\Controllers\Admin\DeleteMarketerController;
+use App\Http\Controllers\Admin\MarketerPayoutController;
 use App\Http\Controllers\Admin\MarketerVendorExportController;
+use App\Http\Controllers\Admin\MarkMarketerMonthPaidController;
+use App\Http\Controllers\Admin\PaidPayoutController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\RoleMemberController;
 use App\Http\Controllers\AdminAnalyticsController;
@@ -39,13 +43,19 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,staff'])
         Route::middleware($can(P::ViewMarketers))->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/vendors/export-pdf', MarketerVendorExportController::class)->name('vendors.export-pdf');
+            Route::get('/payouts', [MarketerPayoutController::class, 'index'])->name('payouts.index');
+            Route::get('/payouts/export-pdf', [MarketerPayoutController::class, 'export'])->name('payouts.export');
+            Route::get('/payouts/paid', [PaidPayoutController::class, 'index'])->name('payouts.paid.index');
+            Route::get('/payouts/paid/export-pdf', [PaidPayoutController::class, 'export'])->name('payouts.paid.export');
             Route::get('/{marketer}', 'show')->name('show');
             Route::get('/{marketer}/certificate', 'certificate')->name('certificate');
             Route::get('/{marketer}/certificate/view', 'viewCertificate')->name('certificate.view');
         });
         Route::middleware($can(P::ManageMarketers))->group(function () {
+            Route::post('/{marketer}/payouts/mark-paid', MarkMarketerMonthPaidController::class)->name('payouts.mark-paid');
             Route::post('/{marketer}/approve', 'approve')->name('approve');
             Route::post('/{marketer}/reject', 'reject')->name('reject');
+            Route::delete('/{marketer}', DeleteMarketerController::class)->name('destroy');
         });
     });
 

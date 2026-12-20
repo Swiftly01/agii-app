@@ -89,6 +89,9 @@
         </div>
     </div>
 
+    <!-- Payout Account -->
+    <x-marketer.bank-account-card :marketer="$marketer" />
+
     <!-- Quick Actions -->
     <div class="quick-actions-card">
         <div class="card-header-modern">
