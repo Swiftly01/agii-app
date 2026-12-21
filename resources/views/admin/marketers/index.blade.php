@@ -34,6 +34,7 @@
                 <div class="col-md-6 d-flex align-items-center gap-3">
                     <h6 class="card-title mb-0">All Marketers</h6>
                     @include('admin.marketers.partials.export-form', ['marketer' => null])
+                    <a href="{{ route('admin.marketers.payouts.index') }}" class="btn btn-sm btn-success">Payouts</a>
                     @if ($totals['pending'] > 0)
                         <a href="{{ route('admin.marketers.index', ['status' => 'pending']) }}"
                             class="badge bg-warning text-dark text-decoration-none">
@@ -98,10 +99,21 @@
                                     </td>
                                    <td>{{ $marketer->created_at?->format('M d, Y') ?? 'N/A' }}</td>
                                     <td>
-                                        <a href="{{ route('admin.marketers.show', $marketer) }}" class="btn btn-sm btn-primary"
-                                            title="View Referrals">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
+                                        <div class="d-flex gap-1">
+                                            <a href="{{ route('admin.marketers.show', $marketer) }}" class="btn btn-sm btn-primary"
+                                                title="View Referrals">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            @can(\App\Enums\AdminPermission::ManageMarketers->value)
+                                                <button type="button" class="btn btn-sm btn-danger" title="Delete marketer"
+                                                    data-bs-toggle="modal" data-bs-target="#deleteMarketerModal"
+                                                    data-action="{{ route('admin.marketers.destroy', $marketer) }}"
+                                                    data-name="{{ $marketer->user?->full_name }}"
+                                                    data-vendors="{{ $marketer->referred_vendors_count }}">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            @endcan
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach
@@ -118,4 +130,7 @@
         </div>
     </div>
     @include('admin.marketers.partials.reject-modal')
+    @can(\App\Enums\AdminPermission::ManageMarketers->value)
+        @include('admin.marketers.partials.delete-modal')
+    @endcan
 @endsection

@@ -44,6 +44,7 @@
                     </form>
                 @endif
                 @include('admin.marketers.partials.export-form', ['marketer' => $marketer])
+                <a href="{{ route('admin.marketers.payouts.index', ['marketer' => $marketer->id]) }}" class="btn btn-success">Payouts</a>
                 <a href="{{ route('admin.marketers.index') }}" class="btn btn-secondary">
                     <i class="fas fa-arrow-left me-2"></i>Back to Marketers
                 </a>
@@ -208,6 +209,8 @@
         @endforeach
     </div>
 
+    <x-marketer.monthly-payouts :marketer="$marketer" />
+
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h6 class="card-title mb-0">Referrals</h6>
@@ -272,4 +275,7 @@
         </div>
     </div>
     @include('admin.marketers.partials.reject-modal')
+    @can(\App\Enums\AdminPermission::ManageMarketers->value)
+        @include('admin.marketers.payouts.partials.paid-modal')
+    @endcan
 @endsection

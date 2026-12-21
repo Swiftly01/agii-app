@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Marketer extends Model
 {
@@ -63,6 +64,12 @@ class Marketer extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    // Paystack verified account the marketer is paid into
+    public function bankAccount(): HasOne
+    {
+        return $this->hasOne(MarketerBankAccount::class);
     }
 
     // Admin who last approved or rejected this application
@@ -228,7 +235,8 @@ class Marketer extends Model
     // Adds a commission to both the withdrawable balance and the lifetime total in one atomic query
     public function creditEarnings(float $amount): void
     {
-        $this->incrementEach([
+        // Scoped by key because $this->incrementEach() updates every row on Laravel 12 and older
+        $this->newQuery()->whereKey($this->getKey())->incrementEach([
             'pending_earnings' => $amount,
             'total_earnings' => $amount,
         ]);
