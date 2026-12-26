@@ -262,6 +262,12 @@
 
 
                 </li>
+                <li class="{{ request()->routeIs('chat.*') ? 'active' : '' }}">
+                    <a href="{{ route('chat.index') }}">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
                 <li class="{{ request()->routeIs('staff.tasks.*') ? 'active' : '' }}">
                     <a href="{{ route('staff.tasks.index') }}">
                         <i class="fas fa-tasks"></i>

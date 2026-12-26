@@ -18,7 +18,7 @@ return [
     'required_for' => env('SUBSCRIPTION_REQUIRED_FOR') ?: 'marketer_vendors',
 
     // Days before expiry on which a renewal email is sent
-    'reminder_days' => [7, 3, 1],
+    'reminder_days' => [7, 3],
 
     // true hides the products of covered vendors without an active subscription from buyers, false (default) keeps them visible, set SUBSCRIPTION_HIDE_UNSUBSCRIBED_PRODUCTS in .env
     'hide_unsubscribed_products' => (bool) env('SUBSCRIPTION_HIDE_UNSUBSCRIBED_PRODUCTS', false),

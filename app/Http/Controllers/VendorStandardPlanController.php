@@ -24,6 +24,7 @@ class VendorStandardPlanController extends Controller
             'plan' => $plan,
             'options' => $this->pricing->options($plan),
             'subscription' => $request->user()->activeSubscription,
+            'canRenew' => $this->checkout->blockedReason($request->user()) === null,
         ]);
     }
 

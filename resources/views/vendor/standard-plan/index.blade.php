@@ -1,26 +1,28 @@
-@extends('layout.layout')
-@section('title', 'Subscription')
+<?php
 
-@section('content')
-    <div class="container py-4">
-        @include('staff.partials.flash')
+return [
+    // Plan type the marketer vendor subscription is sold under, its monthly_price in payment_plans is the base price
+    'plan_type' => 'marketer',
 
-        <h4 class="mb-1">Subscribe to start posting</h4>
-        <p class="text-muted mb-4">
-            {{ $plan->name }}: ₦{{ number_format($plan->monthly_price) }} a month. Pay for longer and save.
-        </p>
+    // Length in months => label shown to the buyer and discount percent off the monthly price
+    'durations' => [
+        1 => ['label' => '1 Month', 'discount' => 0],
+        3 => ['label' => '3 Months', 'discount' => 5],
+        6 => ['label' => '6 Months', 'discount' => 10],
+        12 => ['label' => '1 Year', 'discount' => 15],
+    ],
 
-        @if ($subscription)
-            {{-- A new subscription is only sold once the current one has expired --}}
-            <div class="alert alert-success">
-                Your subscription is active until <strong>{{ $subscription->expires_at->format('M d, Y') }}</strong>
-                ({{ $subscription->expires_at->diffForHumans() }}). You can renew once it has expired.
-            </div>
-        @else
-            @include('subscription.partials.length-cards', [
-                'options' => $options,
-                'checkoutUrl' => fn ($quote) => route('vendor.standard-plan.checkout', ['months' => $quote->months]),
-            ])
-        @endif
-    </div>
-@endsection
+    // VAT comes from config/vat.php and is added on top of the price
+
+    // Who must hold an active subscription to post: marketer_vendors, all_vendors or none, set SUBSCRIPTION_REQUIRED_FOR in .env
+    'required_for' => env('SUBSCRIPTION_REQUIRED_FOR') ?: 'marketer_vendors',
+
+    // Days before expiry on which a renewal email is sent
+    'reminder_days' => [7, 3],
+
+    // true hides the products of covered vendors without an active subscription from buyers, false (default) keeps them visible, set SUBSCRIPTION_HIDE_UNSUBSCRIBED_PRODUCTS in .env
+    'hide_unsubscribed_products' => (bool) env('SUBSCRIPTION_HIDE_UNSUBSCRIBED_PRODUCTS', false),
+
+    // The older Basic, Advance and Premium plans, false hides them and leaves only the plan above on sale
+    'tiered_plans_enabled' => (bool) env('SUBSCRIPTION_TIERED_PLANS_ENABLED', false),
+];

@@ -296,9 +296,9 @@ class ProductController extends Controller
 
         // EXTRA DATA FOR HOME PAGE ONLY
         if (request()->is('/')) {
-            $featuredStores = Store::with(['user', 'products'])
+            $featuredStores = Store::with(['user', 'products' => fn ($query) => $query->publiclyVisible()])
                 ->where('is_active', true)
-                ->whereHas('products')
+                ->whereHas('products', fn ($query) => $query->publiclyVisible())
                 ->inRandomOrder()
                 ->limit(10)
                 ->get();
@@ -535,9 +535,9 @@ class ProductController extends Controller
         // -----------------------------------------
         // HOME PAGE EXTRAS (NOT PAGINATED)
         // -----------------------------------------
-        $featuredStores = Store::with(['user', 'products'])
+        $featuredStores = Store::with(['user', 'products' => fn ($query) => $query->publiclyVisible()])
             ->where('is_active', true)
-            ->whereHas('products')
+            ->whereHas('products', fn ($query) => $query->publiclyVisible())
             ->inRandomOrder()
             ->limit(10)
             ->get();
@@ -827,9 +827,9 @@ class ProductController extends Controller
 
 
 
-        $featuredStores = Store::with(['user', 'products'])
+        $featuredStores = Store::with(['user', 'products' => fn ($query) => $query->publiclyVisible()])
             ->where('is_active', true)
-            ->whereHas('products') // ensures store has products
+            ->whereHas('products', fn ($query) => $query->publiclyVisible()) // ensures store has products
             ->inRandomOrder()
             ->limit(10)
             ->get();

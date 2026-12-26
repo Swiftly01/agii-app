@@ -7,6 +7,7 @@ use App\Models\PaymentPlan;
 use App\Models\User;
 use App\Models\VendorSubscription;
 use App\Services\PaystackService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -19,13 +20,15 @@ final class SubscriptionCheckout
         private readonly SubscriptionPricing $pricing,
     ) {}
 
-    // Why this vendor cannot buy right now, null when they can, a new one is only sold once the old one has expired
+    // Why this vendor cannot buy right now, null when they can, renewal opens with the first reminder
     public function blockedReason(User $vendor): ?string
     {
-        $active = $vendor->activeSubscription;
+        // Latest end date, which includes any renewal already paid for
+        $endsAt = $vendor->subscriptions()->active()->max('expires_at');
+        $opensAt = now()->addDays(max(config('subscription.reminder_days')));
 
-        return $active
-            ? "This vendor's subscription is active until {$active->expires_at->format('M d, Y')}. A new one can be bought after it expires."
+        return $endsAt && $opensAt->lt($endsAt)
+            ? "This vendor's subscription is active until " . Carbon::parse($endsAt)->format('M d, Y') . '. It can be renewed in the last ' . max(config('subscription.reminder_days')) . ' days.'
             : null;
     }
 

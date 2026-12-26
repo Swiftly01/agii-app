@@ -6,7 +6,7 @@ use App\Models\VendorSubscription;
 use App\Notifications\SubscriptionExpiringNotification;
 use Illuminate\Support\Facades\DB;
 
-// Emails vendors whose subscription is close to expiring, once per reminder stage
+// Notifies vendors whose subscription is close to expiring, once per reminder stage
 class RenewalReminderSender
 {
     public function send(): int
@@ -22,7 +22,13 @@ class RenewalReminderSender
                     // Closest stage only, so a missed run never sends several emails at once
                     $stage = $stages->first(fn (int $days) => $subscription->expires_at <= now()->addDays($days));
 
-                    if ($stage !== null && $subscription->user?->email && $this->claim($subscription->id, $stage)) {
+                    // No reminder once a renewal has been paid for
+                    $renewed = VendorSubscription::active()
+                        ->where('user_id', $subscription->user_id)
+                        ->where('expires_at', '>', $subscription->expires_at)
+                        ->exists();
+
+                    if (! $renewed && $stage !== null && $subscription->user?->email && $this->claim($subscription->id, $stage)) {
                         $subscription->user->notify(new SubscriptionExpiringNotification($subscription));
                         $sent++;
                     }

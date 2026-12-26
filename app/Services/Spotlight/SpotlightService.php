@@ -16,6 +16,8 @@ final class SpotlightService
     public function slides(): Collection
     {
         return HeroSpotlight::live()
+            // Skips listings whose vendor may no longer be seen
+            ->whereHas('product', fn ($query) => $query->publiclyVisible())
             ->with('product.category')
             ->inRandomOrder()
             ->limit((int) config('hero_spotlight.max_slides'))

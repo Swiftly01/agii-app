@@ -1,20 +1,19 @@
 <?php
-use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\ChatController;
+use Illuminate\Support\Facades\Route;
 
-// routes/web.php
-// Route::middleware('auth')->group(function () {
-    // Chat routes
-    Route::prefix('chat')->group(function () {
-        Route::get('/', [ChatController::class, 'index'])->name('chat.index');
-        Route::get('/start/{user}', [ChatController::class, 'startConversation'])->name('chat.start');
-        Route::get('/{conversation}', [ChatController::class, 'conversation'])->name('chat.conversation');
-        Route::post('/{conversation}/message', [ChatController::class, 'sendMessage'])->name('chat.message.send');
-        Route::delete('/message/{message}', [ChatController::class, 'deleteMessage'])->name('chat.message.delete');
-        Route::post('/group/create', [ChatController::class, 'createGroup'])->name('chat.group.create');
-        Route::get('/{conversation}/new-messages', [ChatController::class, 'getNewMessages']);
-        // Add AJAX routes
-        Route::post('/{conversation}/message/ajax', [ChatController::class, 'sendMessageAjax'])->name('chat.message.send.ajax');
+// Internal chat for admins, marketers and staff
+Route::middleware('auth')
+    ->prefix('chat')
+    ->name('chat.')
+    ->controller(ChatController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/start/{user}', 'startConversation')->name('start');
+        Route::post('/group/create', 'createGroup')->name('group.create');
+        Route::delete('/message/{message}', 'deleteMessage')->name('message.delete');
+        Route::get('/{conversation}', 'conversation')->whereNumber('conversation')->name('conversation');
+        Route::post('/{conversation}/message', 'sendMessage')->whereNumber('conversation')->name('message.send');
+        Route::get('/{conversation}/new-messages', 'newMessages')->whereNumber('conversation')->name('messages.new');
     });
-// });

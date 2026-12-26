@@ -37,6 +37,10 @@
         </a>
         @endunless
         @elseif (Auth::user()->isStaff())
+        <a href="{{ route('chat.index') }}" class="menu-item">
+            <i class="fas fa-comments menu-icon"></i>
+            <span class="menu-text">Chat</span>
+        </a>
         @include('layout.components.access-menu')
 
         @else

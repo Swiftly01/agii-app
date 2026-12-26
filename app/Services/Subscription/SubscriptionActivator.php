@@ -5,6 +5,7 @@ namespace App\Services\Subscription;
 use App\Contracts\PaystackChargeHandler;
 use App\Models\VendorSubscription;
 use App\Services\PaystackService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -127,8 +128,15 @@ final class SubscriptionActivator implements PaystackChargeHandler
 
     private function expiresAt(VendorSubscription $subscription)
     {
+        // An early renewal starts counting from the current end date, so no paid days are lost
+        $current = VendorSubscription::active()
+            ->where('user_id', $subscription->user_id)
+            ->whereKeyNot($subscription->id)
+            ->max('expires_at');
+        $from = $current ? Carbon::parse($current) : now();
+
         return $subscription->billing_cycle === 'yearly'
-            ? now()->addYears((int) ceil($subscription->months / 12))
-            : now()->addMonths($subscription->months);
+            ? $from->addYears((int) ceil($subscription->months / 12))
+            : $from->addMonths($subscription->months);
     }
 }

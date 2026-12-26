@@ -1,230 +1,108 @@
 <?php
 
-// app/Http/Controllers/ChatController.php
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Chat\CreateGroupRequest;
+use App\Http\Requests\Chat\SendMessageRequest;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
+use App\Services\Chat\ChatInbox;
+use App\Services\Chat\ContactDirectory;
+use App\Services\Chat\ConversationMessenger;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class ChatController extends Controller
 {
-   
-    // Main chat page
-   
-    
-    
-    // Add these methods to your ChatController
+    public function __construct(
+        private ContactDirectory $directory,
+        private ChatInbox $inbox,
+        private ConversationMessenger $messenger,
+    ) {}
 
-// AJAX: Send message
-public function sendMessageAjax(Request $request, $conversationId)
-{
-    $request->validate([
-        'message' => 'required|string|max:1000'
-    ]);
-    
-    $conversation = Conversation::findOrFail($conversationId);
-    
-    if (!$conversation->participants->contains(Auth::id())) {
-        return response()->json(['error' => 'Unauthorized'], 403);
-    }
-    
-    $message = Message::create([
-        'conversation_id' => $conversationId,
-        'user_id' => Auth::id(),
-        'body' => $request->message
-    ]);
-    
-    // Load user relationship for response
-    $message->load('user');
-    
-    return response()->json([
-        'success' => true,
-        'message' => $message
-    ]);
-}
-
-// AJAX: Get new messages
-public function getNewMessages($conversationId)
-{
-    $conversation = Conversation::findOrFail($conversationId);
-    
-    if (!$conversation->participants->contains(Auth::id())) {
-        abort(403);
-    }
-    
-    $lastMessageId = request('last_message_id', 0);
-    
-    $messages = $conversation->messages()
-        ->with('user')
-        ->where('id', '>', $lastMessageId)
-        ->where('user_id', '!=', Auth::id()) // Don't return user's own messages
-        ->get();
-    
-    return response()->json($messages);
-}
-
-// Update index method to include unread counts
-public function index()
-{
-    $conversations = Auth::user()->conversations()
-        ->with(['participants', 'messages' => function($query) {
-            $query->latest()->limit(1);
-        }])
-        ->get()
-        ->map(function($conversation) {
-            // Add unread count
-            $conversation->unread_count = $conversation->messages()
-                ->where('user_id', '!=', Auth::id())
-                ->where('created_at', '>', $conversation->participants
-                    ->where('id', Auth::id())
-                    ->whereIn('user_type', ['marketer', 'admin'])
-                    ->first()
-                    ->pivot->last_read_at ?? now()->subYear())
-                ->count();
-            
-            return $conversation;
-        });
-    
-    // $users = User::where('id', '!=', Auth::id())->get();
-    
-    $users = User::where('id', '!=', Auth::id())
-    ->whereIn('user_type', ['marketer', 'admin'])
-    ->get();
-    
-    return view('chat.index', compact('conversations', 'users'));
-}
-
-
-//  public function index()
-//     {
-//         $conversations = Auth::user()->conversations()
-//             ->with(['participants', 'messages' => function($query) {
-//                 $query->latest()->limit(1);
-//             }])
-//             ->get();
-//         $users = User::where('id', '!=', Auth::id())
-             
-//              ->get();
-
-        
-//         return view('chat.index', compact('conversations', 'users'));
-//     }
-    
-
-
-    // Start or get private conversation
-    public function startConversation($userId)
+    // Inbox with no thread open
+    public function index(Request $request): View
     {
-        $otherUser = User::findOrFail($userId);
-        
-        // Check if conversation already exists
-        $conversation = Auth::user()->conversations()
-            ->whereHas('participants', function($query) use ($userId) {
-                $query->where('user_id', $userId);
-            })
-            ->where('type', 'private')
-            ->first();
-        
-        if (!$conversation) {
-            $conversation = Conversation::create(['type' => 'private']);
-            $conversation->participants()->attach([Auth::id(), $userId]);
-        }
-        
-        return redirect()->route('chat.conversation', $conversation->id);
+        return $this->page($request->user());
     }
-    
-    // View conversation
-    public function conversation($id)
+
+    // Inbox with one thread open
+    public function conversation(Request $request, Conversation $conversation): View
     {
-        $conversation = Conversation::with(['participants', 'messages.user'])
-            ->findOrFail($id);
-        
-        // Check if user is participant
-        if (!$conversation->participants->contains(Auth::id())) {
-            abort(403);
-        }
-        
-        return view('chat.conversation', compact('conversation'));
+        Gate::authorize('view', $conversation);
+        $this->messenger->markRead($conversation, $request->user());
+
+        return $this->page($request->user(), $conversation->load(['participants', 'messages.user']));
     }
-    
-    // Send message
-    public function sendMessage(Request $request, $conversationId)
+
+    public function startConversation(Request $request, User $user)
     {
-        $request->validate([
-            'message' => 'required|string|max:1000'
-        ]);
-        
-        $conversation = Conversation::findOrFail($conversationId);
-        
-        // Check if user is participant
-        if (!$conversation->participants->contains(Auth::id())) {
-            abort(403);
-        }
-        
-        $message = Message::create([
-            'conversation_id' => $conversationId,
-            'user_id' => Auth::id(),
-            'body' => $request->message
-        ]);
-        
-        return redirect()->back()->with('success', 'Message sent!');
+        abort_unless($this->directory->canContact($request->user(), $user), 403);
+
+        return redirect()->route('chat.conversation', $this->inbox->privateBetween($request->user(), $user));
     }
-    
-    // Delete message
-    public function deleteMessage($messageId)
+
+    public function createGroup(CreateGroupRequest $request)
     {
-        $message = Message::findOrFail($messageId);
-        
-        if ($message->user_id !== Auth::id()) {
-            abort(403, 'You can only delete your own messages');
-        }
-        
+        $members = [$request->user()->id, ...$request->validated('members')];
+        $group = $this->inbox->create(Conversation::TYPE_GROUP, $members, $request->validated('name'));
+
+        return redirect()->route('chat.conversation', $group)->with('success', 'Group created!');
+    }
+
+    public function sendMessage(SendMessageRequest $request, Conversation $conversation): JsonResponse
+    {
+        $message = $this->messenger->send($conversation, $request->user(), $request->validated('message'));
+
+        return response()->json(['message' => $this->present($message)]);
+    }
+
+    // Polled by the page every few seconds
+    public function newMessages(Request $request, Conversation $conversation): JsonResponse
+    {
+        Gate::authorize('view', $conversation);
+        $this->messenger->markRead($conversation, $request->user());
+
+        $messages = $this->messenger->since($conversation, $request->integer('last_message_id'));
+
+        return response()->json($messages->map(fn (Message $message) => $this->present($message)));
+    }
+
+    public function deleteMessage(Request $request, Message $message): JsonResponse
+    {
+        abort_unless($message->user_id === $request->user()->id, 403, 'You can only delete your own messages');
         $message->delete();
-        
-        return redirect()->back()->with('success', 'Message deleted!');
+
+        return response()->json(['success' => true]);
     }
-    
-    // Create group
-    public function createGroup(Request $request)
+
+    // Data shared by both inbox screens
+    private function page(User $viewer, ?Conversation $current = null): View
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'members' => 'required|array|min:1',
-            'members.*' => 'exists:users,id'
+        $types = $this->directory->typesFor($viewer);
+        abort_if($types === [], 403);
+
+        return view('chat.index', [
+            'layout' => config("chat.layouts.{$viewer->user_type}", config('chat.default_layout')),
+            'conversations' => $this->inbox->conversationsFor($viewer),
+            'contacts' => $this->directory->contactsFor($viewer),
+            'contactTypes' => $types,
+            'currentConversation' => $current,
         ]);
-        
-        $conversation = Conversation::create([
-            'name' => $request->name,
-            'type' => 'group'
-        ]);
-        
-        // Add members including current user
-        $members = array_merge([Auth::id()], $request->members);
-        $conversation->participants()->attach($members);
-        
-        return redirect()->route('chat.conversation', $conversation->id)
-            ->with('success', 'Group created!');
     }
-    
-    // Get new messages (for AJAX updates)
-    // public function getNewMessages($conversationId)
-    // {
-    //     $conversation = Conversation::findOrFail($conversationId);
-        
-    //     if (!$conversation->participants->contains(Auth::id())) {
-    //         abort(403);
-    //     }
-        
-    //     $lastMessageId = request('last_message_id', 0);
-        
-    //     $messages = $conversation->messages()
-    //         ->with('user')
-    //         ->where('id', '>', $lastMessageId)
-    //         ->get();
-        
-    //     return response()->json($messages);
-    // }
+
+    // Only send the browser the fields it shows
+    private function present(Message $message): array
+    {
+        return [
+            'id' => $message->id,
+            'user_id' => $message->user_id,
+            'sender' => $message->user->first_name,
+            'body' => $message->body,
+            'time' => $message->created_at->format('M d, h:i A'),
+        ];
+    }
 }
