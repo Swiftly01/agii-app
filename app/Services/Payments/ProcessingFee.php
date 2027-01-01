@@ -5,7 +5,7 @@ namespace App\Services\Payments;
 use Illuminate\Support\Facades\DB;
 
 // The one place VAT is added to and removed from a charge
-// Every payment is: base amount + VAT = total the customer pays, the Paystack fee is not passed on
+// We charge base amount + VAT, Paystack adds its own fee on top for the customer
 class ProcessingFee
 {
     // VAT in kobo for a base amount in kobo
@@ -18,18 +18,39 @@ class ProcessingFee
         return ['vat' => (int) round($amount * config('vat.rate') / 100)];
     }
 
-    // What the customer sees for a base amount in naira, the same figures initializeTransaction() will charge
+    // What the customer sees for a base amount in naira, including the fee Paystack adds at checkout
     public function breakdown(float $naira): array
     {
         $base = (int) round($naira * 100);
         $quote = $this->quote($base);
 
+        $total = $base + $quote['vat'];
+        $fee = $this->paystackFee($total);
+
         return [
             'base' => $naira,
+            'paystack_fee' => $fee / 100,
             'vat' => $quote['vat'] / 100,
             'vat_rate' => (float) config('vat.rate'),
-            'total' => ($base + $quote['vat']) / 100,
+            'total' => ($total + $fee) / 100,
         ];
+    }
+
+    // Paystack adds this itself on its checkout page, so it is shown here but never added to the charge
+    // Local rates: 1.5% plus ₦100 (waived under ₦2,500), capped at ₦2,000
+    private function paystackFee(int $amount): int
+    {
+        if ($amount <= 0 || ! config('paystack.customer_pays_fees')) {
+            return 0;
+        }
+
+        $gross = (int) ceil($amount * 1000 / 985);
+
+        if ($gross >= 250000) {
+            $gross = (int) ceil(($amount + 10000) * 1000 / 985);
+        }
+
+        return min($gross - $amount, 200000);
     }
 
     // Saved so VAT can be reported and removed again at verification
