@@ -69,6 +69,11 @@ class ProcessingFee
     // Gives payment handlers the base amount they asked for, older rows with a fee are still handled
     public function strip(array $transaction): array
     {
+        // Verify, reverify and the webhook dispatcher can all pass the same data here, VAT must come off once
+        if (! empty($transaction['vat_stripped'])) {
+            return $transaction;
+        }
+
         $row = DB::table('payment_fees')->where('reference', $transaction['reference'] ?? '')->first();
 
         if ($row) {
@@ -77,6 +82,8 @@ class ProcessingFee
                     $transaction[$key] -= $row->fee_kobo + $row->vat_kobo;
                 }
             }
+
+            $transaction['vat_stripped'] = true;
         }
 
         return $transaction;
