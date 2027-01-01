@@ -15,6 +15,12 @@
         <td>VAT ({{ $rate }}%)</td>
         <td class="text-end">₦{{ number_format($charge['vat'], 2) }}</td>
     </tr>
+    @if ($charge['paystack_fee'] > 0)
+        <tr>
+            <td>Paystack fee</td>
+            <td class="text-end">₦{{ number_format($charge['paystack_fee'], 2) }}</td>
+        </tr>
+    @endif
     <tr class="fw-bold">
         <td>Total to pay</td>
         <td class="text-end">₦{{ number_format($charge['total'], 2) }}</td>

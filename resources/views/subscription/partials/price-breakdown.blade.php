@@ -16,6 +16,12 @@
         <td>VAT ({{ rtrim(rtrim(number_format($charge['vat_rate'], 2), '0'), '.') }}%)</td>
         <td class="text-end">₦{{ number_format($charge['vat'], 2) }}</td>
     </tr>
+    @if ($charge['paystack_fee'] > 0)
+        <tr>
+            <td>Paystack fee</td>
+            <td class="text-end">₦{{ number_format($charge['paystack_fee'], 2) }}</td>
+        </tr>
+    @endif
     <tr class="table-primary">
         <td><strong>Total to pay</strong></td>
         <td class="text-end"><strong>₦{{ number_format($charge['total'], 2) }}</strong></td>

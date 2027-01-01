@@ -4,6 +4,7 @@ namespace App\Services\Payments;
 
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentType;
+use App\Models\VendorSubscription;
 use App\Services\PaystackService;
 
 // Checks a stuck payment against Paystack and settles it through whichever feature owns it
@@ -44,7 +45,7 @@ final class PaymentReverifier
         }
 
         // Say exactly what differs, the handlers only log it
-        $expected = (int) round($record->amount * 100);
+        $expected = $this->expectedKobo($type, $id, (float) $record->amount);
         $paid = (int) ($transaction['requested_amount'] ?? $transaction['amount'] ?? 0);
 
         if ($expected !== $paid) {
@@ -64,5 +65,13 @@ final class PaymentReverifier
         return $settled
             ? new ReverifyResult(true, 'Payment confirmed with Paystack and activated.')
             : new ReverifyResult(false, 'Paystack confirms the charge but it could not be activated, for example the amount differs. Check the application log.');
+    }
+
+    // Verification returns the amount without VAT, and subscriptions list their total with VAT
+    private function expectedKobo(PaymentType $type, int $id, float $listed): int
+    {
+        $subtotal = $type === PaymentType::Subscription ? VendorSubscription::whereKey($id)->value('subtotal') : null;
+
+        return (int) round(($subtotal ?? $listed) * 100);
     }
 }
